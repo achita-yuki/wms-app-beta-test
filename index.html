@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="4.5">
+<meta name="app-version" content="4.5.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PMS · Pallet Management System</title>
 <link rel="icon" id="fav" href="Logo%20sungroup.jpg">
@@ -349,8 +349,8 @@ tbody tr:hover td,#v-stock tbody tr:hover td{background:var(--ac2)}
     <div id="mPrev"></div>
     <div class="card overflow-hidden"><div class="overflow-x-auto"><table><thead><tr><th></th><th>LPN</th><th>Location</th><th>Lot</th><th class="r">Case On Hand</th><th class="r">Allocated</th><th>Status (ไฟล์)</th><th>LPN ปลายทาง</th></tr></thead><tbody id="mTb"></tbody></table></div></div>
     <div id="mRes"></div>
-    <div class="flex flex-wrap gap-2 items-center"><div class="font-semibold">ประวัติการรวมเลท</div><input class="inp" style="max-width:300px" id="mhq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="mhInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="mhDelF"></button><button class="btn s" id="bMHAll">Export ประวัติรวมเลททั้งหมด (Excel)</button><button class="btn s d" id="bMHClr">ล้างประวัติรวมเลท</button></div><div id="mHist" class="grid gap-2"></div>
-    <div class="flex flex-wrap gap-2 items-center"><div class="font-semibold">ประวัติการตัดยอด</div><input class="inp" style="max-width:300px" id="chq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="chInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="chDelF"></button><button class="btn s" id="bCHAll">Export ประวัติตัดยอดทั้งหมด (Excel)</button><button class="btn s d" id="bCHClr">ล้างประวัติตัดยอด</button></div><div id="cHist" class="grid gap-2"></div>
+    <div class="flex flex-wrap gap-2 items-center"><div class="font-semibold">ประวัติการรวมเลท</div><input class="inp" style="max-width:300px" id="mhq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="mhInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="mhDelF"></button><button class="btn s hide" id="mhExpF"></button><button class="btn s d hide" id="mhUndF"></button><button class="btn s" id="bMHAll">Export ประวัติรวมเลททั้งหมด (Excel)</button><button class="btn s d" id="bMHClr">ล้างประวัติรวมเลท</button></div><div id="mHist" class="grid gap-2"></div>
+    <div class="flex flex-wrap gap-2 items-center"><div class="font-semibold">ประวัติการตัดยอด</div><input class="inp" style="max-width:300px" id="chq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="chInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="chDelF"></button><button class="btn s hide" id="chExpF"></button><button class="btn s d hide" id="chUndF"></button><button class="btn s" id="bCHAll">Export ประวัติตัดยอดทั้งหมด (Excel)</button><button class="btn s d" id="bCHClr">ล้างประวัติตัดยอด</button></div><div id="cHist" class="grid gap-2"></div>
   </section>
 
   <!-- ===== แท็บแก้เกิน Cap ===== -->
@@ -1267,6 +1267,8 @@ function histF(arr, key, qs, infoS, btnS, n) {                      // กรอ
   const q = ($(qs).value || '').trim().toLowerCase(), out = q ? arr.filter(x => key(x).toLowerCase().includes(q)) : arr;
   $(infoS).textContent = q ? 'พบ ' + out.length + ' จาก ' + arr.length + ' รายการ' : (arr.length ? arr.length + ' รายการ' : '');
   const b = $(btnS); b.classList.toggle('hide', !(q && out.length)); b.textContent = 'ลบที่ค้นเจอ (' + out.length + ')'; b._recs = out;
+  const e = $(btnS.replace('DelF', 'ExpF')); if (e) { e.classList.toggle('hide', !(q && out.length)); e.textContent = 'Export ที่ค้นเจอ (' + out.length + ')'; e._recs = out; }
+  const u = $(btnS.replace('DelF', 'UndF')); if (u) { u.classList.toggle('hide', !(q && out.length)); u.textContent = 'ยกเลิกที่ค้นเจอ (' + out.length + ')'; u._recs = out; }
   return q ? out.slice(0, 100) : out.slice(0, n);
 }
 function delHist(kind, recs) {                                       // ลบเฉพาะตัวบันทึกประวัติ สต็อกไม่เปลี่ยน
@@ -1285,6 +1287,12 @@ $('#bLogDelF').onclick = () => { const q = lqv(), hit = logs.filter(l => logHit(
 $('#mhq').oninput = () => render(); $('#chq').oninput = () => render();
 $('#mhDelF').onclick = () => delHist('merge', $('#mhDelF')._recs || []);
 $('#chDelF').onclick = () => delHist('cut', $('#chDelF')._recs || []);
+const undFound = (kind, btn) => { const r = $(btn)._recs || []; if (!r.length) return; const mg = kind === 'merge';
+  modal('ยกเลิก' + (mg ? 'การรวมเลท' : 'การตัดยอด') + 'ที่ค้นเจอ', '<div>จะยกเลิก <b>' + r.length + '</b> รายการ<br><span class="sub">คืนสต็อก' + (mg ? ' + LPN / Location เดิม' : '') + 'ของทุกรายการที่ค้นเจอ · ย้อนกลับไม่ได้</span></div>',
+    [['ไม่ใช่'], ['ยกเลิก ' + r.length + ' รายการ', 'd', () => { r.slice().forEach(x => (mg ? undoMerge : undoCut)(x.id, true)); refresh(); toast('ยกเลิก ' + r.length + ' รายการแล้ว'); }]]); };
+$('#mhUndF').onclick = () => undFound('merge', '#mhUndF'); $('#chUndF').onclick = () => undFound('cut', '#chUndF');
+$('#mhExpF').onclick = () => { const r = $('#mhExpF')._recs || []; if (r.length) exportSheets('merge', r, 'รวมเลท_ที่ค้นเจอ_' + dstamp() + '.xlsx'); };   // Export เฉพาะที่ค้นเจอ (ไม่เอาประวัติทั้งหมด)
+$('#chExpF').onclick = () => { const r = $('#chExpF')._recs || []; if (r.length) exportSheets('cut', r, 'ตัดยอด_ที่ค้นเจอ_' + dstamp() + '.xlsx'); };
 
 const fKey = f => [f.item, f.name, f.lpn, f.wh, f.at].concat((f.moves || []).map(m => m.to), (f.parts || []).map(p => p.lot)).join(' ');
 const fltOf = (arr, key, qs) => { const q = ($(qs).value || '').trim().toLowerCase(); return q ? arr.filter(x => key(x).toLowerCase().includes(q)) : arr; };   // รายการที่ตรงช่องค้นหาของประวัตินั้น
@@ -1876,6 +1884,10 @@ upd()})();
    พอเพิ่มรายการใหม่ ทุกคนจะเห็นจุดแดงที่ปุ่ม และมีหน้าต่างเด้งขึ้นครั้งเดียว
    ============================================================ */
 var CHANGELOG=[
+{v:'4.5.1',d:'2026-11-30',t:'Export ประวัติเฉพาะที่ค้นเจอ',items:[
+ ['new','ประวัติรวมเลท / ตัดยอด: ค้นหาแล้วกด “ยกเลิกที่ค้นเจอ (N)” เพื่อยกเลิกทั้งกลุ่มพร้อมกัน (ถามยืนยันก่อน)'],
+ ['new','ประวัติรวมเลท / ตัดยอด: พิมพ์รหัส (Item / LPN / ชื่อ) ในช่องค้นหา แล้วกด “Export ที่ค้นเจอ (N)” จะได้ไฟล์ Excel เฉพาะรายการเหล่านั้น ไม่รวมประวัติทั้งหมด'],
+]},
 {v:'4.5',d:'2026-11-19',t:'เตือน LOT ที่ค้างตำแหน่งอื่น (เช่น STAGE)',items:[
  ['fix','จัดชุด / รวมเลท / ตัดยอด คิดยอดจริงของ “ทั้งพาเลท” ทุก LOT ทุกตำแหน่ง แม้จะกรอง STAGE ออก (เดิมนับเฉพาะแถวที่เห็น ทำให้พาเลทเต็มแต่ดูเหมือนรวมได้)'],
  ['new','ป้าย ⚠ “LOT ค้าง” ที่พาเลทที่มี LOT อยู่ตำแหน่งอื่นที่ถูกกรองซ่อน ในแท็บสต็อก จัดชุด และรวมเลท'],
