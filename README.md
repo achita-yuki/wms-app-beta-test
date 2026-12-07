@@ -1,4 +1,4 @@
-## ภาพตัวอย่างการใช้งานระบบ (Screenshots)
+## WMS_Cold_Storage_Manual
 
 ![รูปที่ 1](1.png)
 ![รูปที่ 2](2.png)
