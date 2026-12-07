@@ -327,7 +327,7 @@ html{zoom:var(--z,1)}
   <section id="v-mrg" class="grid gap-3 hide">
     <details class="card p-3" id="mPrioBox" open>
       <summary class="cursor-pointer font-semibold">ลำดับ Item ที่ควรทำก่อน <span class="sub" id="mPrioSub"></span></summary>
-      <div class="flex flex-wrap gap-2 items-center mt-2 mb-2"><button class="btn p" id="bNext">ทำ Item ถัดไป ▶</button>
+      <div class="flex flex-wrap gap-2 items-center mt-2 mb-2"><button class="btn p" id="bNext">ทำ Item ถัดไป ▶</button><input class="inp" style="max-width:260px" id="mpq" type="search" placeholder="ค้นหา Item / ชื่อ / WH ในลำดับ" autocomplete="off">
         <span class="sub">เรียงตามลำดับที่ตั้งเอง (ถ้ามี) แล้วตามจำนวนพาเลทที่รวมแล้วจะว่างได้มากสุด · Item ที่ OK แล้วจะอยู่ท้ายสุด · ตั้งลำดับเองได้ที่แท็บ Master Cap</span></div>
       <div id="mPrio" class="overflow-x-auto"></div>
     </details>
@@ -582,12 +582,12 @@ function getPrio() {                                              // ลำด�
   return (_prio = { list, rank, byItem, todo: list.filter(x => !x.ok) });
 }
 function renderPrio() {
-  const pr = getPrio(), top = pr.todo.slice(0, 10);
+  const pr = getPrio(), pq = (($('#mpq') || {}).value || '').trim().toLowerCase(), top = pq ? pr.list.filter(x => (x.item + ' ' + x.name + ' ' + x.wh).toLowerCase().includes(pq)).slice(0, 50) : pr.todo.slice(0, 10);
   $('#mPrioSub').textContent = '— รอดำเนินการ ' + pr.todo.length + ' Item · OK แล้ว ' + (pr.list.length - pr.todo.length) + ' Item';
   $('#mPrio').innerHTML = top.length ? '<table><thead><tr><th>#</th><th>Item</th><th>WH</th><th class="r">ว่างได้ (พาเลท)</th><th class="r">เกิน Cap</th><th class="r">ติด Allocated</th><th>ลำดับ</th><th></th></tr></thead><tbody>' +
-    top.map(x => '<tr><td class="mono"><b>' + x.rank + '</b></td><td><span class="mono">' + esc(x.item) + '</span> ' + esc(x.name) + '</td><td>' + esc(x.wh) + '</td><td class="r mono">' + (x.freed || '—') + '</td><td class="r mono">' + (x.over || '—') + '</td><td class="r mono">' + (x.held || '—') + '</td><td>' +
-      (x.manual ? '<span class="chip wn">ตั้งเอง ' + x.manual + '</span>' : '<span class="sub">อัตโนมัติ</span>') + '</td><td><button class="btn s p" data-go="' + esc(x.key) + '">ทำ</button></td></tr>').join('') + '</tbody></table>'
-    : '<div class="sub">ทุก Item เป็น OK แล้ว</div>';
+    top.map(x => '<tr><td class="mono"><b>' + (x.rank || '—') + '</b></td><td><span class="mono">' + esc(x.item) + '</span> ' + esc(x.name) + '</td><td>' + esc(x.wh) + '</td><td class="r mono">' + (x.freed || '—') + '</td><td class="r mono">' + (x.over || '—') + '</td><td class="r mono">' + (x.held || '—') + '</td><td>' +
+      (x.ok ? '<span class="chip ok">OK แล้ว</span> ' : '') + (x.manual ? '<span class="chip wn">ตั้งเอง ' + x.manual + '</span>' : '<span class="sub">อัตโนมัติ</span>') + '</td><td><button class="btn s p" data-go="' + esc(x.key) + '">ทำ</button></td></tr>').join('') + '</tbody></table>'
+    : '<div class="sub">' + (pq ? 'ไม่พบ Item ที่ค้นหา' : 'ทุก Item เป็น OK แล้ว') + '</div>';
   renderTop();
 }
 function renderTop() {                                              // Top 10 Item ที่มีพาเลท (Allocated = 0) มากสุด ในแต่ละ CS
@@ -1459,7 +1459,7 @@ $('#tb').onclick = e => {
 };
 $('#oq').oninput = renderOpt; $('#om').onchange = renderOpt;
 /* รวมเลท: เหตุการณ์ */
-$('#mq').oninput = renderMrg; $('#mi').onchange = renderMrg;
+$('#mpq').oninput = renderPrio; $('#mq').oninput = renderMrg; $('#mi').onchange = renderMrg;
 $('#mTb').onchange = e => {
   const c = e.target.closest('[data-m]'), d = e.target.closest('[data-md]');
   if (c) { if (c.checked) mSel.add(c.dataset.m); else mSel.delete(c.dataset.m); }
@@ -2113,6 +2113,7 @@ label.flex{min-height:36px}
 #mi,#om{max-width:none!important;width:100%}
 #oBar,#mBar{width:100%}
 #mWork .btn,#v-fix .btn.p{flex:1 1 auto}
+#mpq{flex:1 1 100%;max-width:none!important}
 
 /* ---------- ตารางหลักเป็นการ์ดต่อแถว (อ่านง่ายไม่ต้องเลื่อนข้าง) ---------- */
 table.mc{display:block;min-width:0!important;width:100%}
