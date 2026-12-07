@@ -28,6 +28,7 @@ body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:400 13px
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:40}
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--sf);border-bottom:1px solid var(--bd)}
 .card{background:var(--sf);border:1px solid var(--bd);border-radius:14px}
+.hpg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:2px 0 6px}
 .btn{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:9px;padding:6px 11px;cursor:pointer;font-weight:500;white-space:nowrap}
 a.btn{display:inline-block;text-decoration:none}
 .btn:hover{background:var(--s2)}.btn.p{background:var(--ac);border-color:var(--ac);color:var(--bg)}.btn.d{color:var(--bad)}.btn.s{padding:2px 8px;font-size:12px}.btn[disabled]{opacity:.45;cursor:not-allowed}
@@ -263,6 +264,9 @@ tbody tr:hover td,#v-stock tbody tr:hover td{background:var(--ac2)}
 .stp li.cur{border-bottom-color:var(--ac)}.stp li.cur b{background:var(--ac);border-color:var(--ac);color:var(--onac)}
 .jb{background:var(--ac);color:var(--onac)}
 #updBar b{color:var(--ac)}
+#v-log .hpg{padding:10px 0 12px;border-top:1px solid var(--bd)}
+html{zoom:var(--z,1)}
+.hd{height:calc(100vh / var(--z,1))!important}
 </style>
 </head>
 <body>
@@ -270,7 +274,7 @@ tbody tr:hover td,#v-stock tbody tr:hover td{background:var(--ac2)}
 <!-- ===== ส่วนหัว + แท็บ ===== -->
 <header class="hd">
   <div class="max-w-[1400px] mx-auto px-4 py-2 flex flex-wrap items-center gap-2">
-    <div style="display:flex;align-items:center;gap:12px;flex:1 1 220px;min-width:200px"><div id="logoBox" title="โลโก้บริษัท · คลิกเพื่ออัปโหลดรูปใหม่ · Shift+คลิกเพื่อกลับไปใช้ไฟล์เดิม" style="height:42px;min-width:42px;padding:3px;background:#fff;border:1px solid var(--bd);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex:0 0 auto"><img id="logoImg" class="hide" alt="โลโก้บริษัท" style="height:100%;width:auto;max-width:150px;object-fit:contain;display:block"><span id="logoMk" style="font-weight:700;color:#0e7c66;font-size:13px;padding:0 6px">LOGO</span></div><input type="file" id="logoFile" accept="image/*" class="hide"><div><div class="font-semibold text-base">PMS</div><div class="sub">Pallet Management System<br>ระบบจัดรวมเลทและตัดยอด<br>เวอร์ชัน <span id="verTx"></span></div></div></div>
+    <div style="display:flex;align-items:center;gap:12px;flex:1 1 220px;min-width:200px"><div id="logoBox" title="โลโก้บริษัท · คลิกเพื่ออัปโหลดรูปใหม่ · Shift+คลิกเพื่อกลับไปใช้ไฟล์เดิม" style="height:42px;min-width:42px;padding:3px;background:#fff;border:1px solid var(--bd);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex:0 0 auto"><img id="logoImg" class="hide" alt="โลโก้บริษัท" style="height:100%;width:auto;max-width:150px;object-fit:contain;display:block"><span id="logoMk" style="font-weight:700;color:#0e7c66;font-size:13px;padding:0 6px">LOGO</span></div><input type="file" id="logoFile" accept="image/*" class="hide"><div id="brandTx"><div class="font-semibold text-base">PMS</div><div class="sub"><span>Pallet Management System</span><span>ระบบจัดรวมเลทและตัดยอด</span><span>เวอร์ชัน <span id="verTx"></span></span></div></div></div>
     <button class="btn p" id="bImp">นำเข้า Excel / CSV</button>
     <button class="btn" id="bExp">Export ที่กรองแล้ว</button>
     <button class="btn d" id="bClr">ล้างข้อมูล</button>
@@ -306,7 +310,7 @@ tbody tr:hover td,#v-stock tbody tr:hover td{background:var(--ac2)}
     <div class="overflow-x-auto"><table style="min-width:1500px"><thead>
       <tr id="hSort"></tr>
     </thead><tbody id="tb"></tbody></table></div>
-    <div class="sbar"><div id="sbInfo"></div><div class="sb-c"><button class="btn s hide" id="bMore">แสดงเพิ่ม 200 แถว</button><button class="btn s hide" id="bAll">แสดงทั้งหมด</button></div><div id="sbChips" class="flex gap-2 items-center"></div></div>
+    <div class="sbar"><div id="sbInfo"></div><div class="sb-c hpg" id="sbPg" data-qs="#q"></div><div id="sbChips" class="flex gap-2 items-center"></div></div>
   </section>
 
   <!-- ===== แท็บจัดชุด ===== -->
@@ -343,14 +347,14 @@ tbody tr:hover td,#v-stock tbody tr:hover td{background:var(--ac2)}
       <div class="ruleBar"></div>
       <div id="mBar" class="flex flex-wrap gap-2 items-end"></div>
       <div class="flex flex-wrap gap-2 items-center"><span id="mSum"></span><div class="flex-1"></div>
-        <button class="btn" id="bMClr">ล้างที่เลือก</button><button class="btn" id="bMAuto">ให้โปรแกรมหาชุดที่ตรง Cap</button><button class="btn p" id="bMrg" disabled>รวมเลท…</button><button class="btn p" id="bMCut" disabled title="ใช้ได้เมื่อยอดที่เลือกเท่ากับหรือน้อยกว่า Master Cap">ตัดยอด…</button></div>
+        <button class="btn" id="bMClr">ล้างที่เลือก</button><button class="btn" id="bMAuto" title="ให้โปรแกรมหาชุดที่ตรง Cap โดยดึงเศษ (พาเลทยอดน้อยหลายใบ) มารวมก่อน">หาชุดที่ตรง Cap · เศษก่อน</button><button class="btn" id="bMAutoB" title="ให้โปรแกรมหาชุดที่ตรง Cap โดยใช้พาเลทยอดใหญ่ก่อน (วิธีเดิม)">หาชุดที่ตรง Cap · พาเลทใหญ่ก่อน</button><button class="btn p" id="bMrg" disabled>รวมเลท…</button><button class="btn p" id="bMCut" disabled title="ใช้ได้เมื่อยอดที่เลือกเท่ากับหรือน้อยกว่า Master Cap">ตัดยอด…</button></div>
       <div class="sub">ติ๊กเลือก LPN เอง แล้วกด “รวมเลท” หรือกด “ให้โปรแกรมหาชุดที่ตรง Cap” เพื่อให้แบ่งชุดให้ แล้วเลือกรวมเลท/ตัดยอดอัตโนมัติทั้งหมดหรือทีละชุด (ถ้าติ๊กไว้บางส่วน โปรแกรมจะหา LPN มาเติมให้ครบ Cap เป็นชุดแรก) · รวมได้เฉพาะ LPN ในคลัง (CS) เดียวกันเท่านั้น · ระบบยังไม่รวมจนกว่าคุณจะกดยืนยัน · <b>รวมเลท/ตัดยอดได้เฉพาะ LPN ที่ Allocated = 0 , Status = OK และ Lot Status อยู่ในรายการที่อนุญาต</b> (LPN ที่มี Allocated จะถูกล็อกและไม่ถูกนำไปจัดชุดให้) · เมื่อยอดรวมที่เลือก<b>เท่ากับหรือน้อยกว่า Cap</b> (ไม่เกิน) กด “ตัดยอด” เพื่อตัดชุดนี้ออกจากสต็อกได้ ไม่จำเป็นต้องเต็ม Cap (ยกเลิกได้จากประวัติการตัดยอด)</div>
     </div>
     <div id="mPrev"></div>
     <div class="card overflow-hidden"><div class="overflow-x-auto"><table><thead><tr><th></th><th>LPN</th><th>Location</th><th>Lot</th><th class="r">Case On Hand</th><th class="r">Allocated</th><th>Status (ไฟล์)</th><th>LPN ปลายทาง</th></tr></thead><tbody id="mTb"></tbody></table></div></div>
     <div id="mRes"></div>
-    <div class="flex flex-wrap gap-2 items-center"><div class="font-semibold">ประวัติการรวมเลท</div><input class="inp" style="max-width:300px" id="mhq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="mhInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="mhDelF"></button><button class="btn s hide" id="mhExpF"></button><button class="btn s d hide" id="mhUndF"></button><button class="btn s" id="bMHAll">Export ประวัติรวมเลททั้งหมด (Excel)</button><button class="btn s d" id="bMHClr">ล้างประวัติรวมเลท</button></div><div id="mHist" class="grid gap-2"></div>
-    <div class="flex flex-wrap gap-2 items-center"><div class="font-semibold">ประวัติการตัดยอด</div><input class="inp" style="max-width:300px" id="chq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="chInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="chDelF"></button><button class="btn s hide" id="chExpF"></button><button class="btn s d hide" id="chUndF"></button><button class="btn s" id="bCHAll">Export ประวัติตัดยอดทั้งหมด (Excel)</button><button class="btn s d" id="bCHClr">ล้างประวัติตัดยอด</button></div><div id="cHist" class="grid gap-2"></div>
+    <div class="flex flex-wrap gap-2 items-center" id="mHistHd"><div class="font-semibold">ประวัติการรวมเลท</div><input class="inp" style="max-width:300px" id="mhq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="mhInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="mhDelF"></button><button class="btn s hide" id="mhExpF"></button><button class="btn s d hide" id="mhUndF"></button><button class="btn s" id="bMHAll">Export ประวัติรวมเลททั้งหมด (Excel)</button><button class="btn s d" id="bMHClr">ล้างประวัติรวมเลท</button></div><div id="mHist" class="grid gap-2"></div>
+    <div class="flex flex-wrap gap-2 items-center" id="cHistHd"><div class="font-semibold">ประวัติการตัดยอด</div><input class="inp" style="max-width:300px" id="chq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="chInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="chDelF"></button><button class="btn s hide" id="chExpF"></button><button class="btn s d hide" id="chUndF"></button><button class="btn s" id="bCHAll">Export ประวัติตัดยอดทั้งหมด (Excel)</button><button class="btn s d" id="bCHClr">ล้างประวัติตัดยอด</button></div><div id="cHist" class="grid gap-2"></div>
   </section>
 
   <!-- ===== แท็บแก้เกิน Cap ===== -->
@@ -363,7 +367,7 @@ tbody tr:hover td,#v-stock tbody tr:hover td{background:var(--ac2)}
       </div>
       <div class="sub">วิธีแก้: เก็บยอดไว้ที่ LPN เดิมเท่ากับ Cap · ส่วนเกินย้ายไปเติมพาเลทอื่นของ Item เดียวกันที่ยังมีที่ว่าง (เติมพาเลทที่เกือบเต็มก่อน) · ที่เหลือเปิด LPN ใหม่ (ชื่อ “LPNเดิม-N1” ไม่เกิน Cap ต่อ LPN) · ดึงจากล็อตใหม่สุดก่อน · พาเลทที่ติด Allocated แก้ไม่ได้ (ต้องเคลียร์ทั้งพาเลทก่อน) · ยกเลิกได้จากประวัติ</div>
     </div>
-    <div class="card overflow-hidden"><div class="overflow-x-auto"><table><thead><tr><th>Item</th><th>ชื่อสินค้า</th><th>LPN</th><th>Location</th><th class="r">Case On Hand</th><th class="r">Cap</th><th class="r">ส่วนเกิน</th><th>แผนแก้ไข</th><th></th></tr></thead><tbody id="fTb"></tbody></table></div></div>
+    <div class="card overflow-hidden"><div class="overflow-x-auto" id="fTbWrap"><table><thead><tr><th>Item</th><th>ชื่อสินค้า</th><th>LPN</th><th>Location</th><th class="r">Case On Hand</th><th class="r">Cap</th><th class="r">ส่วนเกิน</th><th>แผนแก้ไข</th><th></th></tr></thead><tbody id="fTb"></tbody></table></div></div>
     <div class="flex flex-wrap gap-2 items-center"><div class="font-semibold">ประวัติการแก้เกิน Cap</div><input class="inp" style="max-width:300px" id="fhq" placeholder="ค้นหา Item / ชื่อ / LPN / ล็อต"><span class="sub" id="fhInfo"></span><div class="flex-1"></div><button class="btn s d" id="bFHClr">ล้างประวัติแก้เกิน Cap</button></div><div id="fHist" class="grid gap-2"></div>
   </section>
 
@@ -382,7 +386,7 @@ tbody tr:hover td,#v-stock tbody tr:hover td{background:var(--ac2)}
   <!-- ===== แท็บประวัติ ===== -->
   <section id="v-log" class="card overflow-hidden hide">
     <div class="p-3 flex flex-wrap gap-2 items-center"><input class="inp" style="max-width:340px" id="lq" placeholder="ค้นหา Item / LPN / Lot / ประเภท / หมายเหตุ"><span class="sub" id="lInfo"></span><div class="flex-1"></div><button class="btn d hide" id="bLogDelF"></button><button class="btn d" id="bLogClr">ล้างประวัติทั้งหมด</button></div>
-    <div class="overflow-x-auto"><table><thead><tr><th>เวลา</th><th>ประเภท</th><th>Item</th><th>LPN</th><th>Lot</th><th class="r">จำนวน</th><th>WH</th><th>หมายเหตุ</th><th></th></tr></thead><tbody id="lb"></tbody></table></div>
+    <div class="overflow-x-auto" id="lbWrap"><table><thead><tr><th>เวลา</th><th>ประเภท</th><th>Item</th><th>LPN</th><th>Lot</th><th class="r">จำนวน</th><th>WH</th><th>หมายเหตุ</th><th></th></tr></thead><tbody id="lb"></tbody></table></div>
   </section>
   <!-- ===== แท็บสรุปประจำวัน ===== -->
   <section id="v-sum" class="grid gap-3 hide">
@@ -422,6 +426,11 @@ function modal(title, body, btns) {                                         // M
 }
 
 /* ===================== สถานะ + บันทึกถาวร (IndexedDB) ===================== */
+/* ปรับขนาดหน้าเว็บอัตโนมัติให้เหมือนภาพตัวอย่าง (ออกแบบที่ความกว้าง 1917px): จอเล็กกว่านั้นย่อลงตามสัดส่วน (ต่ำสุด 75%) · จอใหญ่กว่าไม่ขยาย */
+(function () {
+  const DW = 1917, fit = () => { const w = window.innerWidth; const z = w < 960 ? 1 : Math.max(0.75, Math.min(1, +(w / DW).toFixed(3))); document.documentElement.style.setProperty('--z', z); };
+  fit(); window.addEventListener('resize', fit);
+})();
 let topWh = '', sDay = '', rows = [], master = {}, logs = [], merges = [], cuts = [], fixes = [], tab = 'stock', limit = 200, sortK = 'lpn', sortD = 1, pm = {}, pa = {};
 const flt = { spl: '', q: '', item: '', desc: '', lot: '', loc: '', lpn: '', wh: '', locz: '', locx: '', lpnt: '', lpnx: '', alloc: '', st: '', fs: '', ls: '' };
 const idb = () => new Promise((ok, no) => { const r = indexedDB.open('wms_single', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -616,11 +625,10 @@ function render() {
   document.body.classList.toggle('on-stock', tab === 'stock');
   if (tab === 'stock') {
     $('#hSort').innerHTML = COLS.map(([k, l]) => '<th class="' + (k === 'qty' || k === 'alloc' ? 'r ' : '') + (k && k !== 'pt' ? 'so' : '') + '" data-s="' + k + '">' + l + (sortK === k ? (sortD > 0 ? ' ▲' : ' ▼') : '') + '</th>').join('');
-    const v = viewRows(), shown = v.slice(0, limit);
+    const v = viewRows(), shown = pageSlice(v, '#q', 200, JSON.stringify([flt, sortK, sortD]));
     const vis = new Set(v.map(x => x.id)), vk = new Set(v.map(x => x.item + '|' + x.lpn)), hm = {};      // แถวของพาเลทเดียวกันที่ถูกตัวกรองซ่อน (เช่น LOT ค้าง STAGE)
     rows.forEach(r => { const k = r.item + '|' + r.lpn; if (vk.has(k) && !vis.has(r.id)) { const o = hm[k] || (hm[k] = { n: 0, q: 0, l: new Set() }); o.n++; o.q = r2(o.q + r.qty); o.l.add(r.loc || '—'); } });
     $('#cnt').textContent = v.length.toLocaleString() + ' แถว';
-    $('#bMore').classList.toggle('hide', v.length <= limit); $('#bAll').classList.toggle('hide', v.length <= limit);
     { const ks = new Set(v.map(x => x.item + '|' + x.lpn)); let lk = 0, ov = 0; PAL.forEach(q => { if (ks.has(q.item + '|' + q.lpn)) { if (q.st === 'hold') lk++; else if (q.st === 'over') ov++; } });
       $('#sbInfo').innerHTML = 'แสดง <b>' + shown.length.toLocaleString() + '</b> จาก <b>' + v.length.toLocaleString() + '</b> แถว · <b>' + ks.size.toLocaleString() + '</b> พาเลท';
       $('#sbChips').innerHTML = (lk ? '<span class="chip wn" title="Status/Lot Status ไม่ผ่านเงื่อนไข">🔒 ล็อก ' + lk.toLocaleString() + '</span>' : '') + (ov ? '<span class="chip bad">เกิน Cap ' + ov.toLocaleString() + '</span>' : '') + (Object.keys(hm).length ? '<span class="chip bad" title="พาเลทที่มีแถว/LOT อื่นถูกตัวกรองซ่อนอยู่ — ยอด LPN / CAP คิดจากทั้งพาเลท">⚠ มี LOT ถูกซ่อน ' + Object.keys(hm).length.toLocaleString() + ' พาเลท</span>' : ''); }
@@ -698,7 +706,7 @@ function renderOpt() {
   const q = $('#oq').value.toLowerCase(), agg = {};
   rows.forEach(r => { if (!passF(r, FS.o)) return; const k = r.item + '|' + r.wh, a = agg[k] || (agg[k] = { item: r.item, wh: r.wh, hit: !q }); if (q && (r.item + ' ' + nameOf(r.item, r.desc) + ' ' + r.lpn).toLowerCase().includes(q)) a.hit = true; });
   const list = Object.values(agg).filter(a => a.hit).sort((a, b) => { const pr = getPrio(), ra = pr.rank[a.item + '|' + a.wh] || 1e6, rb = pr.rank[b.item + '|' + b.wh] || 1e6; return ra - rb || CO.compare(a.item, b.item) || CO.compare(a.wh, b.wh); }), mode = $('#om').value;
-  $('#oList').innerHTML = list.slice(0, 30).map(a => {
+  $('#oList').innerHTML = pageSlice(list, '#oq', 30, q + '|' + mode).map(a => {
     const cap = capOf(a.item, a.wh), ps = palletsOf(a.item, a.wh, FS.o), held = palletsOf(a.item, a.wh, FS.o, true).length - ps.length, sets = pack(ps, cap, mode), tot = r2(ps.reduce((s, p) => s + p.qty, 0));
     return '<details class="card p-3"' + (q ? ' open' : '') + '><summary class="cursor-pointer">' + (getPrio().rank[a.item + '|' + a.wh] ? '<span class="chip wn">#' + getPrio().rank[a.item + '|' + a.wh] + '</span> ' : '<span class="chip ok">OK</span> ') + '<b class="mono">' + esc(a.item) + '</b> ' + esc(nameOf(a.item)) +
       ' <span class="chip">' + esc(a.wh) + '</span> <span class="chip">Cap ' + fmt(cap) + ' · ' + srcOf(a.item) + '</span> <span class="chip">' + ps.length + ' พาเลท → ' + sets.length + ' ชุด</span>' + (ps.some(p => p.hrows.length) ? ' <span class="chip bad">⚠ ' + ps.filter(p => p.hrows.length).length + ' พาเลทมี LOT ค้างตำแหน่งอื่น (นับยอดทั้งพาเลทแล้ว)</span>' : '') + (held ? ' <span class="chip bad">ข้าม ' + held + ' พาเลทที่มี Allocated / Status/Lot Status ไม่ผ่านเงื่อนไข' + (hidMode === 'block' ? ' / มี LOT ค้างตำแหน่งอื่น' : '') + '</span>' : '') + ' <span class="chip">รวม ' + fmt(tot) + '</span></summary><div class="grid gap-2 mt-2">' +
@@ -714,37 +722,46 @@ const mSel = new Set();                                   // LPN ที่ติ
 let mDest = '', mLast = null, mPrev = '', mPick = '';
 function mCur() { const k = $('#mi').value, i = k.lastIndexOf('|'); return { item: i < 0 ? '' : k.slice(0, i), wh: i < 0 ? '' : k.slice(i + 1) }; }   // คีย์ = Item|WH (ไม่รวมข้ามคลัง)
 function mPallets(item, wh) { return buildPals(item, wh, FS.m).sort((a, b) => CO.compare(a.lpn, b.lpn)); }   // พาเลทของ Item (นับทุกแถว/ทุกตำแหน่งของ LPN)
-function exactSubset(ps, target) {                        // หาชุด LPN ที่รวมได้ตรง target (ไม่มีตรง = ใกล้สุดแต่ไม่เกิน)
+function exactSubset(ps, target, mode) {                        // หาชุด LPN ที่รวมได้ตรง target (ไม่มีตรง = ใกล้สุดแต่ไม่เกิน) · ยอดเท่ากัน = เลือกจำนวน LPN มากที่สุด (ดึงเศษเล็ก ๆ หลายใบมารวมก่อน)
   const S = 100, T = Math.round(target * S);
-  const a = ps.map(p => ({ p, w: Math.round(p.qty * S) })).filter(x => x.w > 0 && x.w <= T).sort((x, y) => y.w - x.w);
-  const reach = new Int32Array(T + 1).fill(-1); reach[0] = -2;
-  a.forEach((x, i) => { for (let s = T; s >= x.w; s--) if (reach[s] < 0 && reach[s - x.w] !== -1) reach[s] = i; });
-  let b = T; while (b > 0 && reach[b] < 0) b--;
-  const out = []; let s = b; while (s > 0) { const i = reach[s]; out.push(a[i].p); s -= a[i].w; }
+  if (mode === 'desc') {                                  // วิธีเดิม: ใช้พาเลทใหญ่ก่อน
+    const a = ps.map(p => ({ p, w: Math.round(p.qty * S) })).filter(x => x.w > 0 && x.w <= T).sort((x, y) => y.w - x.w);
+    const reach = new Int32Array(T + 1).fill(-1); reach[0] = -2;
+    a.forEach((x, i) => { for (let s = T; s >= x.w; s--) if (reach[s] < 0 && reach[s - x.w] !== -1) reach[s] = i; });
+    let b = T; while (b > 0 && reach[b] < 0) b--;
+    const out = []; let s = b; while (s > 0) { const i = reach[s]; out.push(a[i].p); s -= a[i].w; }
+    return { picked: out, sum: b / S, exact: b === T };
+  }
+  const a = ps.map(p => ({ p, w: Math.round(p.qty * S) })).filter(x => x.w > 0 && x.w <= T).sort((x, y) => x.w - y.w), n = a.length, W = T + 1;
+  const cnt = new Int32Array(W).fill(-1), tk = new Uint8Array(n * W); cnt[0] = 0;
+  a.forEach((x, i) => { for (let s = T; s >= x.w; s--) if (cnt[s - x.w] >= 0 && cnt[s - x.w] + 1 > cnt[s]) { cnt[s] = cnt[s - x.w] + 1; tk[i * W + s] = 1; } });
+  let b = T; while (b > 0 && cnt[b] < 0) b--;
+  const out = []; let s = b; for (let i = n - 1; i >= 0 && s > 0; i--) if (tk[i * W + s]) { out.push(a[i].p); s -= a[i].w; }
   return { picked: out, sum: b / S, exact: b === T };
 }
 /* ===== ให้โปรแกรมหาชุดที่ตรง Cap: แบ่งพาเลทที่ Allocated = 0 เป็นชุด แล้วเลือกรวมเลท/ตัดยอด อัตโนมัติทั้งหมด หรือทีละชุด ===== */
-function autoPlan(ps, cap, seed) {
+function autoPlan(ps, cap, seed, mode) { return autoPlan1(ps, cap, seed, mode === 'desc' ? 'desc' : 'cnt'); }   // cnt = เศษเล็กหลายใบรวมก่อน · desc = พาเลทใหญ่ก่อน (แบบเดิม)
+function autoPlan1(ps, cap, seed, mode) {
   let rem = ps.slice(); const sets = [], take = a => { const s = new Set(a); rem = rem.filter(p => !s.has(p)); };
   if (seed.length) {                                                // LPN ที่ติ๊กไว้ = ชุดแรก (โปรแกรมหามาเติมให้ครบ Cap)
     const base = r2(seed.reduce((a, p) => a + p.qty, 0));
-    if (base <= cap + 1e-9) { take(seed); const add = base < cap - 1e-9 ? exactSubset(rem, r2(cap - base)).picked : []; take(add); sets.push(seed.concat(add)); }
+    if (base <= cap + 1e-9) { take(seed); const add = base < cap - 1e-9 ? exactSubset(rem, r2(cap - base), mode).picked : []; take(add); sets.push(seed.concat(add)); }
   }
-  for (let g = 0; rem.length && g < 500; g++) { const r = exactSubset(rem, cap); if (!r.picked.length) break; take(r.picked); sets.push(r.picked); }   // เต็ม Cap ก่อน แล้วค่อยลดหลั่น
+  for (let g = 0; rem.length && g < 500; g++) { const r = exactSubset(rem, cap, mode); if (!r.picked.length) break; take(r.picked); sets.push(r.picked); }   // เต็ม Cap ก่อน แล้วค่อยลดหลั่น
   return { left: rem, sets: sets.map(a => { const pals = a.slice().sort((x, y) => CO.compare(x.lpn, y.lpn)); return { pals, total: r2(pals.reduce((s, p) => s + p.qty, 0)), on: true, state: '', dest: '' }; }) };
 }
 const bigPal = pals => pals.reduce((m, p) => p.qty > m.qty ? p : m, pals[0]);
-function mAuto() {
+function mAuto(mode) {
   const { item, wh } = mCur(); if (!item) return;
   const allP = mPallets(item, wh), ps = allP.filter(mOk), cap = capOf(item, wh), heldA = allP.length - ps.length;
   if (!ps.length) return toast('ไม่มี LPN ที่ Allocated = 0 และ Status = OK ให้จัดชุด');
-  const plan = autoPlan(ps, cap, ps.filter(p => mSel.has(p.lpn)));
+  const plan = autoPlan(ps, cap, ps.filter(p => mSel.has(p.lpn)), mode);
   if (!plan.sets.length) return toast('ไม่พบ LPN ที่จัดชุดได้โดยไม่เกิน Cap');
   const S = plan.sets, d = document.createElement('dialog'); d.style.width = 'min(800px,96vw)'; d.style.maxHeight = '90vh'; d.style.overflow = 'auto';
   const todo = () => S.filter(s => s.on && !s.state);
   const view = () => {
     const ex = S.filter(s => Math.abs(s.total - cap) < 1e-9).length, t = todo(), tm = t.filter(s => s.pals.length >= 2).length;
-    d.innerHTML = '<div class="p-4"><h3 class="font-semibold mb-1">หาชุดที่ตรง Cap · <span class="mono">' + esc(item) + '</span> ' + esc(nameOf(item)) + ' <span class="chip">' + esc(wh) + '</span></h3>' +
+    d.innerHTML = '<div class="p-4"><h3 class="font-semibold mb-1">หาชุดที่ตรง Cap (' + (mode === 'desc' ? 'พาเลทใหญ่ก่อน' : 'เศษก่อน') + ') · <span class="mono">' + esc(item) + '</span> ' + esc(nameOf(item)) + ' <span class="chip">' + esc(wh) + '</span></h3>' +
       '<div class="sub mb-3">Cap ' + fmt(cap) + ' · พบ ' + S.length + ' ชุด (เต็ม Cap พอดี ' + ex + ' ชุด)' + (plan.left.length ? ' · ข้าม ' + plan.left.length + ' พาเลทที่เกิน Cap' : '') + (heldA ? ' · ข้าม ' + heldA + ' พาเลทที่ติด Allocated หรือ Status/Lot Status ไม่ผ่านเงื่อนไข' + (hidMode === 'block' ? ' หรือมี LOT ค้างตำแหน่งอื่น' : '') : '') + (ps.some(p => p.hrows.length) ? ' · ⚠ ' + ps.filter(p => p.hrows.length).length + ' พาเลทมี LOT ค้างตำแหน่งอื่น (นับยอดทั้งพาเลทแล้ว)' : '') + ' · เลือก “ทำทั้งหมดอัตโนมัติ” หรือกดรวมเลท/ตัดยอดทีละชุด (ยกเลิกได้จากประวัติ)</div>' +
       '<div class="flex flex-wrap gap-2 mb-3"><button class="btn p" data-a="mrgAll"' + (tm ? '' : ' disabled') + '>รวมเลททั้งหมดที่เลือก (' + tm + ' ชุด)</button><button class="btn p" data-a="cutAll"' + (t.length ? '' : ' disabled') + '>ตัดยอดทั้งหมดที่เลือก (' + t.length + ' ชุด)</button>' +
       '<button class="btn" data-a="all">เลือกทุกชุด</button><button class="btn" data-a="none">ไม่เลือกเลย</button><div class="flex-1"></div><button class="btn" data-a="close">ปิด</button></div>' +
@@ -1142,13 +1159,14 @@ function renderFix() {
   const over = PAL.filter(p => p.qty > p.cap + 1e-9 && (!q || (p.item + ' ' + nameOf(p.item) + ' ' + p.lpn).toLowerCase().includes(q))).sort((a, b) => CO.compare(a.item, b.item) || CO.compare(a.lpn, b.lpn));
   fixList = over.map(p => ({ p, pl: planFix(p.item, p.wh, p.lpn, fill) }));
   $('#bFixAll').disabled = !fixList.some(x => x.pl && !x.pl.blocked);
-  $('#fTb').innerHTML = fixList.slice(0, 300).map((x, i) => { const p = x.p, pl = x.pl; if (!pl) return '';
+  const fpg = pageSlice(fixList, '#fq', 100, ($('#fq').value || '').trim()), foff = (HP['#fq'].page - 1) * 100;
+  $('#fTb').innerHTML = fpg.map((x, i0) => { const i = i0 + foff, p = x.p, pl = x.pl; if (!pl) return '';
     return '<tr><td class="mono">' + esc(p.item) + '</td><td>' + esc(nameOf(p.item)) + '</td><td class="mono"><b>' + esc(p.lpn) + '</b></td><td>' + esc(p.loc || '—') + '</td><td class="r mono"><b>' + fmt(p.qty) + '</b></td><td class="r mono">' + fmt(pl.cap) + '</td><td class="r mono"><span class="chip bad">+' + fmt(pl.excess) + '</span></td>' +
       '<td>' + (pl.blocked ? (pl.src.alloc > 0 ? '<span class="chip bad">ติด Allocated ' + fmt(p.alloc) + '</span> <span class="sub">ต้องเคลียร์ทั้งพาเลทก่อน</span>' : '<span class="chip bad">Status/Lot Status ไม่ผ่านเงื่อนไข</span> ' + palFs(pl.src)) : planTxt(pl)) + '</td>' +
       '<td><button class="btn s p" data-fx="' + i + '"' + (pl.blocked ? ' disabled' : '') + '>แก้ไข</button></td></tr>'; }).join('') || '<tr><td colspan="9" class="sub" style="text-align:center;padding:30px">ไม่มีพาเลทที่เกิน Cap</td></tr>';
   const fq2 = ($('#fhq').value || '').trim(), fl2 = fltOf(fixes, fKey, '#fhq');
   $('#fhInfo').textContent = fq2 ? 'พบ ' + fl2.length + ' จาก ' + fixes.length + ' รายการ' : (fixes.length ? fixes.length + ' รายการ' : '');
-  $('#fHist').innerHTML = (fq2 ? fl2.slice(0, 100) : fl2.slice(0, 30)).map(f => {
+  $('#fHist').innerHTML = pageSlice(fl2, '#fhq', 30, fq2).map(f => {
     const newL = new Set(f.moves.filter(m => m.isNew).map(m => m.to));
     return '<details class="card p-3"><summary class="cursor-pointer flex flex-wrap items-center gap-2"><span class="tg sub">▸</span><span class="chip wn">แก้เกิน Cap</span><b class="mono">' + esc(f.item) + '</b> ' + esc(f.name) + ' · LPN <b class="mono">' + esc(f.lpn) + '</b> ' + fmt(f.before) + ' → ' + fmt(f.cap) + ' <span class="chip">' + esc(f.wh) + '</span><span class="sub">' + esc(f.at) + '</span>' +
       '<button class="btn s d" style="margin-left:auto" data-fu="' + f.id + '">ยกเลิกการแก้ไข</button></summary><div class="mt-2"><div class="overflow-x-auto"><table><thead><tr><th>Lot (ERP / DLD)</th><th class="r">จำนวนที่ย้าย</th><th>ไปยัง LPN</th></tr></thead><tbody>' +
@@ -1258,18 +1276,35 @@ function renderLog() {
   const q = lqv(), all = logs.map((l, i) => [l, i]).filter(([l]) => !q || logHit(l, q));
   $('#lInfo').textContent = q ? 'พบ ' + all.length.toLocaleString() + ' จาก ' + logs.length.toLocaleString() + ' รายการ' : logs.length.toLocaleString() + ' รายการ';
   const b = $('#bLogDelF'); b.classList.toggle('hide', !(q && all.length)); b.textContent = 'ลบที่ค้นเจอ (' + all.length.toLocaleString() + ')';
-  $('#lb').innerHTML = all.length ? all.slice(0, 500).map(([l, i]) => '<tr><td>' + esc(l.at) + '</td><td><span class="chip ' + (l.type === 'ลบ' || l.type === 'ตัดยอด' ? 'bad' : '') + '">' + esc(l.type) + '</span></td><td class="mono">' + esc(l.item) + '</td><td class="mono">' + esc(l.lpn) + '</td><td>' + esc(l.lot) + '</td><td class="r mono">' + fmt(l.qty) + '</td><td>' + esc(l.wh) + '</td><td>' + esc(l.ref) + '</td><td><button class="btn s d" data-ld="' + i + '">ลบ</button></td></tr>').join('')
+  $('#lb').innerHTML = all.length ? pageSlice(all, '#lq', 50, q).map(([l, i]) => '<tr><td>' + esc(l.at) + '</td><td><span class="chip ' + (l.type === 'ลบ' || l.type === 'ตัดยอด' ? 'bad' : '') + '">' + esc(l.type) + '</span></td><td class="mono">' + esc(l.item) + '</td><td class="mono">' + esc(l.lpn) + '</td><td>' + esc(l.lot) + '</td><td class="r mono">' + fmt(l.qty) + '</td><td>' + esc(l.wh) + '</td><td>' + esc(l.ref) + '</td><td><button class="btn s d" data-ld="' + i + '">ลบ</button></td></tr>').join('')
     : '<tr><td colspan="9" class="sub" style="text-align:center;padding:30px">' + (logs.length ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีประวัติ') + '</td></tr>';
 }
 const mKey = m => [m.item, m.name, m.dest, m.wh, m.at].concat((m.src || []).map(s => typeof s === 'string' ? s : [s && s.lpn, s && s.orig, s && s.from].filter(Boolean).join(' '))).join(' ');
 const cKey = c => [c.item, c.name, c.wh, c.at].concat(c.lpns || [], (c.removed || []).map(r => (r.lpn || '') + ' ' + (r.orig || ''))).join(' ');
+const HP = {}, HBOX = { '#mhq': '#mHist', '#chq': '#cHist', '#fhq': '#fHist', '#lq': '#lbWrap', '#oq': '#oList', '#fq': '#fTbWrap' }, PGEL = { '#q': '#sbPg' }, HHD = { '#q': () => $('#tb').closest('table') };   // PGEL = ช่องวางแถบเลื่อนหน้าเอง · HHD = จุดที่เลื่อนกลับไปเมื่อเปลี่ยนหน้า   // หน้าปัจจุบันของประวัติแต่ละแบบ (รวมเลท / ตัดยอด / แก้เกิน Cap)
+function pageSlice(list, qs, size, q) {                                  // ตัดรายการเป็นหน้า + วาดแถบเลื่อนหน้าใต้รายการ
+  const st = HP[qs] || (HP[qs] = { page: 1, q: '' }); if (st.q !== q) { st.q = q; st.page = 1; }
+  const pages = Math.max(1, Math.ceil(list.length / size)); st.page = Math.min(Math.max(1, st.page), pages);
+  const box = HBOX[qs] && $(HBOX[qs]); let pg = PGEL[qs] ? $(PGEL[qs]) : box.nextElementSibling; if (!PGEL[qs] && (!pg || !pg.classList.contains('hpg'))) { pg = document.createElement('div'); pg.className = 'hpg'; pg.dataset.qs = qs; box.after(pg); }
+  const a = (st.page - 1) * size, b = Math.min(list.length, a + size), btn = (k, t, dis, on) => '<button class="btn s' + (on ? ' p' : '') + '" data-p="' + k + '"' + (dis ? ' disabled' : '') + '>' + t + '</button>';
+  let nums = ''; for (let i = Math.max(1, st.page - 2); i <= Math.min(pages, st.page + 2); i++) nums += btn(i, i, false, i === st.page);
+  pg.innerHTML = pages > 1 ? btn('first', '« แรกสุด', st.page === 1) + btn('prev', '‹ ก่อนหน้า', st.page === 1) + nums + btn('next', 'ถัดไป ›', st.page === pages) + btn('last', 'ท้ายสุด »', st.page === pages) +
+    '<span class="sub">รายการที่ ' + (a + 1) + '–' + b + ' จาก ' + list.length + ' · หน้า ' + st.page + '/' + pages + '</span>' : '';
+  return list.slice(a, b);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.hpg [data-p]'); if (!b) return;
+  const qs = b.parentNode.dataset.qs, st = HP[qs], k = b.dataset.p; if (!st) return;
+  st.page = k === 'first' ? 1 : k === 'prev' ? st.page - 1 : k === 'next' ? st.page + 1 : k === 'last' ? 1e9 : +k;
+  render(); const hd = HHD[qs] ? HHD[qs]() : $(HBOX[qs]).previousElementSibling; if (hd) goTo(hd);                // เปลี่ยนหน้าแล้วเลื่อนกลับไปที่หัวข้อประวัติ
+});
 function histF(arr, key, qs, infoS, btnS, n) {                      // กรองตามคำค้น (พิมพ์รหัส Item / LPN) + ปุ่มลบที่ค้นเจอ
   const q = ($(qs).value || '').trim().toLowerCase(), out = q ? arr.filter(x => key(x).toLowerCase().includes(q)) : arr;
   $(infoS).textContent = q ? 'พบ ' + out.length + ' จาก ' + arr.length + ' รายการ' : (arr.length ? arr.length + ' รายการ' : '');
   const b = $(btnS); b.classList.toggle('hide', !(q && out.length)); b.textContent = 'ลบที่ค้นเจอ (' + out.length + ')'; b._recs = out;
   const e = $(btnS.replace('DelF', 'ExpF')); if (e) { e.classList.toggle('hide', !(q && out.length)); e.textContent = 'Export ที่ค้นเจอ (' + out.length + ')'; e._recs = out; }
   const u = $(btnS.replace('DelF', 'UndF')); if (u) { u.classList.toggle('hide', !(q && out.length)); u.textContent = 'ยกเลิกที่ค้นเจอ (' + out.length + ')'; u._recs = out; }
-  return q ? out.slice(0, 100) : out.slice(0, n);
+  return pageSlice(out, qs, n, q);
 }
 function delHist(kind, recs) {                                       // ลบเฉพาะตัวบันทึกประวัติ สต็อกไม่เปลี่ยน
   const lab = kind === 'merge' ? 'รวมเลท' : 'ตัดยอด', n = recs.length, items = [...new Set(recs.map(x => x.item))];
@@ -1310,7 +1345,7 @@ function goTo(el) { if (!el) return; window.scrollTo({ top: Math.max(0, el.getBo
   w.innerHTML = '<div id="jctx"></div><button class="jb jh" data-j="help" title="คีย์ลัด (กด ?)">⌨</button><button class="jb" data-j="top" title="เลื่อนขึ้นบนสุด" hidden>▲</button><button class="jb" data-j="bot" title="เลื่อนลงล่างสุด">▼</button>';
   document.body.appendChild(w);
   const card = s => () => { const e = $(s); return e && (e.closest('.card') || e); };
-  const ctx = () => tab === 'mrg' ? [['ลำดับ Item', () => $('#mPrioBox')], ['พื้นที่ทำงาน', () => $('#mWork')], ['ตารางพาเลท', card('#mTb')], ['ประวัติ', card('#mHist')]]
+  const ctx = () => tab === 'mrg' ? [['ลำดับ Item', () => $('#mPrioBox')], ['พื้นที่ทำงาน', () => $('#mWork')], ['ตารางพาเลท', card('#mTb')], ['ประวัติรวมเลท', () => $('#mHistHd')], ['ประวัติตัดยอด', () => $('#cHistHd')]]
     : tab === 'stock' ? [['ตัวกรอง', () => $('#fp')], ['ตาราง', () => $('#tb')]] : [];
   let cur = '';
   const upd = () => {
@@ -1372,7 +1407,6 @@ document.addEventListener('keydown', e => {
     else if (q === 'x') $('#bMClr').click();
   }
 });
-$('#bAll').onclick = () => { limit = 1e9; render(); };
 
 /* ===================== เหตุการณ์ (Event Wiring) ===================== */
 $('#bImp').onclick = () => $('#fIn').click();
@@ -1412,7 +1446,6 @@ $('#bCapOut').onclick = () => {
   dl([['Item', 'ชื่อสินค้า', 'Master Cap', 'Cap ที่ใช้', 'ที่มา', 'ลำดับความสำคัญ', 'Master ฐาน', 'CAP CS1', 'CAP CS2', 'CAP CS3']].concat(Object.keys(seen).sort(CO.compare).map(i => { const m = master[i] || {}; return [i, nameOf(i), m.cap || '', capOf(i, seen[i]), srcOf(i), m.prio || '', m.base || '', (m.man || {}).CS1 || (m.caps || {}).CS1 || '', (m.man || {}).CS2 || (m.caps || {}).CS2 || '', (m.man || {}).CS3 || (m.caps || {}).CS3 || '']; })), 'MasterCap.xlsx', 'Master Cap');
 };
 $('#bLogClr').onclick = () => modal('ล้างประวัติ', 'ลบประวัติทั้งหมด?', [['ยกเลิก'], ['ล้าง', 'd', () => { logs = []; refresh(); }]]);
-$('#bMore').onclick = () => { limit += 200; render(); };
 $('#bReset').onclick = () => { for (const k in flt) flt[k] = ''; $$('[data-f]').forEach(i => i.value = ''); $('#q').value = ''; $('#fWh').value = ''; limit = 200; render(); };
 $('#q').oninput = e => { flt.q = e.target.value; limit = 200; render(); };
 $('#fWh').onchange = e => { flt.wh = e.target.value; $('#cWh').value = flt.wh; limit = 200; render(); };
@@ -1477,7 +1510,8 @@ $('#bCHClr').onclick = () => clearHistDlg('cut');
 $('#bFHClr').onclick = () => clearHistDlg('fix');
 $('#bCHAll').onclick = exportCutAll; $('#bMHAll').onclick = exportMergeAll;
 $('#bMClr').onclick = () => { mSel.clear(); mDest = ''; renderMrg(); };
-$('#bMAuto').onclick = mAuto;
+$('#bMAuto').onclick = () => mAuto('cnt');
+$('#bMAutoB').onclick = () => mAuto('desc');
 $('#bMrg').onclick = () => {
   const { item, wh } = mCur(), ch = mPallets(item, wh).filter(p => mSel.has(p.lpn)); if (ch.length < 2 || ch.some(p => !mOk(p))) return;
   const tot = r2(ch.reduce((a, p) => a + p.qty, 0)), cap = capOf(item, ch[0].wh);
@@ -1935,6 +1969,14 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#nw').cl
 window.__news=open;badge();if(unseen())setTimeout(open,700)})();
 </script>
 <style>
+/* ส่วนหัว PMS: ข้อความแต่ละบรรทัดไม่ตัดคำ */
+@media(min-width:960px){
+.hd #logoBox{max-width:58px}
+.hd #logoImg{max-width:100%!important}
+.hd #brandTx{min-width:0}
+.hd #brandTx .sub{display:flex;flex-direction:column;font-size:10px;line-height:1.4;letter-spacing:-.1px}
+.hd #brandTx .sub span{white-space:nowrap}
+}
 /* แถบเมนูข้าง: บีบให้พอดีจอเตี้ย (โน้ตบุ๊ก / ซูม 100%) */
 #nw li>span:last-child{flex:1;text-align:left}
 @media(min-width:960px) and (max-height:860px){
@@ -1967,6 +2009,33 @@ window.__news=open;badge();if(unseen())setTimeout(open,700)})();
 }
 @media(min-width:960px) and (max-height:860px){.hd>div:nth-of-type(1){gap:5px!important}.hd>div:nth-of-type(1)>.btn,.hd #bNews,.hd #pnB{height:30px}.hd #bNews{margin-top:4px}}
 @media(min-width:960px) and (max-height:700px){.hd>div:nth-of-type(1)>.btn,.hd #bNews,.hd #pnB{height:27px}}
+/* ===== ปรับฟอนต์แถบเมนูข้างให้พอดี (อ่านง่าย ไม่ถูกตัด) ===== */
+@media(min-width:960px){
+.hd #brandTx .font-semibold{font-size:17px;line-height:1.25;font-weight:700}
+.hd #brandTx .sub{line-height:1.5;letter-spacing:0}
+.hd #brandTx{display:contents}
+.hd>div:nth-of-type(1)>div:first-child{display:grid!important;grid-template-columns:auto 1fr;column-gap:10px;row-gap:6px;align-items:center}
+.hd #brandTx .font-semibold{align-self:center}
+.hd #brandTx .sub{grid-column:1/-1;font-size:12px}
+.hd #brandTx .sub span{white-space:nowrap}
+.hd #brandTx .sub span:first-child{font-weight:500;color:var(--tx)}
+.hd #fontSel{grid-column:1/-1}
+.hd #fontSel{width:100%!important;max-width:100%;box-sizing:border-box;height:34px;font-size:13px;text-overflow:ellipsis;padding:0 8px}
+.hd>div:nth-of-type(1)>.btn,.hd #bNews,.hd #pnB{font-size:13px}
+.hd #tabs .tab{font-size:14px;line-height:1.4;padding:9px 12px}
+.hd #tabs .tab.on{font-weight:600}
+}
+@media(min-width:960px) and (max-height:860px){
+.hd #brandTx .font-semibold{font-size:16px}
+.hd #brandTx .sub{font-size:11.5px;line-height:1.4}
+.hd #tabs .tab{font-size:13.5px;padding:7px 12px}
+.hd>div:nth-of-type(1)>.btn,.hd #bNews,.hd #pnB{font-size:12.5px}
+}
+@media(min-width:960px) and (max-height:700px){
+.hd #brandTx .sub{font-size:11px}
+.hd #tabs .tab{font-size:13px;padding:5px 12px}
+.hd #fontSel{height:28px}
+}
 </style>
 <script>(function(){var m=document.querySelector('meta[name="app-version"]'),v=document.getElementById('verTx');if(m&&v)v.textContent=m.content})();</script>
 </body>
