@@ -2044,5 +2044,196 @@ window.__news=open;badge();if(unseen())setTimeout(open,700)})();
 }
 </style>
 <script>(function(){var m=document.querySelector('meta[name="app-version"]'),v=document.getElementById('verTx');if(m&&v)v.textContent=m.content})();</script>
+<style id="mobileUI">
+/* ===================================================================
+   โหมดมือถือ / แท็บเล็ตแนวตั้ง (จอ < 960px) — ไม่กระทบหน้าจอคอมพิวเตอร์
+   =================================================================== */
+@media(max-width:959px){
+:root{--mbar:0px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:120px}
+body{font-size:15px;overflow-x:hidden}
+main{padding:10px!important;gap:10px!important;grid-template-columns:minmax(0,1fr)!important;width:100%}
+main>*,.card,.hd>*{min-width:0}
+
+/* ---------- ส่วนหัวกะทัดรัด (แทนที่เดิมที่สูงเต็มจอ) ---------- */
+.hd{height:auto!important;max-height:100dvh;overflow-y:auto;display:flex;flex-wrap:wrap;align-items:center;gap:0;box-shadow:0 1px 0 var(--bd),0 4px 14px -8px rgba(15,25,45,.25)}
+.hd>div:nth-of-type(1){display:contents!important}
+.hd>div:nth-of-type(1)>div:first-child{order:1;flex:1 1 0!important;min-width:0!important;padding:8px 4px 6px 12px!important;gap:10px!important}
+.hd #logoBox{height:34px!important;min-width:34px!important;max-width:64px}
+.hd #brandTx .font-semibold{font-size:16px;font-weight:700;line-height:1.2}
+.hd #brandTx .sub{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.hd #brandTx .sub span+span{display:none}
+#mMenu{order:2;flex:0 0 auto;margin:0 10px 0 4px;min-height:42px;padding:0 14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+#mMenu i{font-style:normal;font-size:18px;line-height:1}
+/* ปุ่มคำสั่ง: ซ่อนไว้ใต้เมนู ☰ */
+.hd>div:nth-of-type(1)>.btn:not(#mMenu),.hd #bNews,.hd #pnB{display:none!important;order:5}
+body.hdOpen .hd>div:nth-of-type(1)>.btn:not(#mMenu),body.hdOpen .hd #bNews,body.hdOpen .hd #pnB{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 calc(50% - 18px);margin:0 0 8px 12px;min-height:44px;width:auto;white-space:nowrap;font-size:14px;position:relative}
+body.hdOpen .hd #bImp{flex:0 0 calc(100% - 24px);margin:8px 12px 8px;order:4}
+body.hdOpen .hd{padding-bottom:4px}
+body.hdOpen .hd #tabs{order:3}
+.hd #fontSel{display:none}
+
+/* ---------- แท็บ: ไอคอนบน ข้อความล่าง เลื่อนแนวนอน ---------- */
+.hd #tabs{order:3;flex:1 0 100%;max-width:100%;margin:0!important;padding:0 6px 4px!important;gap:2px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-top:1px solid var(--bd)}
+.hd #tabs::-webkit-scrollbar{display:none}
+.hd #tabs .tab{flex:0 0 auto;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:66px;padding:6px 10px 5px;font-size:12px;line-height:1.25;border-radius:10px;border-bottom:0;white-space:nowrap}
+.hd #tabs .tab::before{content:attr(data-ic);font-size:20px;line-height:1.2}
+.hd #tabs .tab.on{background:var(--ac2);color:var(--ac);font-weight:600}
+
+/* ---------- KPI: แถวเลื่อนข้าง ประหยัดที่ ---------- */
+#kpi{display:flex!important;grid-template-columns:none!important;gap:8px!important;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -10px;padding:0 10px 2px;scrollbar-width:none}
+#kpi::-webkit-scrollbar{display:none}
+#kpi .card{flex:0 0 132px;scroll-snap-align:start;padding:8px 11px 7px!important}
+#kpi .text-xl{font-size:1.3rem!important;line-height:1.6rem!important}
+#kpi .sub{font-size:11.5px;white-space:nowrap}
+
+/* ---------- ช่องกรอก / ปุ่ม: ขนาดแตะง่าย, ไม่ซูมอัตโนมัติบน iOS ---------- */
+.inp,#q,select,input[type=date],input[type=text],input[type=search],input[type=number]{font-size:16px!important;min-height:44px}
+main .inp,main #q{max-width:none!important}
+main .p-3>.inp,main .p-3>select,main .p-3>#q,#v-stock .p-3 #q{flex:1 1 100%;width:100%}
+#v-stock .p-3 #fWh{flex:1 1 40%;width:auto}
+.btn{min-height:42px;padding:8px 14px}
+main .btn{white-space:normal;text-align:center;line-height:1.3}
+.btn.s{min-height:38px;padding:6px 12px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
+label.flex{min-height:36px}
+.sub{font-size:12px}
+#qf{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:0 12px 10px;scrollbar-width:none}
+#qf::-webkit-scrollbar{display:none}
+#qf .qb{flex:0 0 auto;min-height:38px;white-space:nowrap}
+.fp{margin:0 10px 10px}.fp>summary{min-height:46px}
+.fg{grid-template-columns:1fr;padding:10px}
+.rb{margin:0 10px 10px}
+
+/* ---------- การ์ด + แถบขั้นตอน ---------- */
+.card.p-3,.card .p-3{padding:10px}
+.stp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.stp::-webkit-scrollbar{display:none}
+.stp li{flex:0 0 auto;white-space:nowrap;padding:8px 10px 9px}
+#mi,#om{max-width:none!important;width:100%}
+#oBar,#mBar{width:100%}
+#mWork .btn,#v-fix .btn.p{flex:1 1 auto}
+
+/* ---------- ตารางหลักเป็นการ์ดต่อแถว (อ่านง่ายไม่ต้องเลื่อนข้าง) ---------- */
+table.mc{display:block;min-width:0!important;width:100%}
+table.mc thead{display:none}
+table.mc tbody{display:grid;gap:8px;padding:8px 10px 12px}
+table.mc tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px;background:var(--sf)!important;border:1px solid var(--bd);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+table.mc tbody tr:hover td,table.mc tbody tr:nth-child(even) td{background:transparent!important}
+table.mc td{display:block;min-width:0;padding:0!important;border:0!important;background:transparent!important;font-size:14px!important}
+table.mc td::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:600;color:var(--mu);letter-spacing:.03em;margin-bottom:1px;text-transform:uppercase}
+table.mc td[data-label=""]::before,table.mc td:not([data-label])::before{display:none}
+table.mc td:first-child,table.mc td[colspan],table.mc td.act,table.mc td:empty{grid-column:1/-1}
+table.mc td:empty{display:none}
+table.mc td.r{text-align:left}
+table.mc .clip{max-width:none!important;white-space:normal!important}
+table.mc td.act{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px!important;border-top:1px dashed var(--bd)!important}
+table.mc td.act .btn{flex:1 1 0;margin:0!important;min-width:76px;text-align:center}
+table.mc tr.lk{border-left:4px solid var(--bad)}
+table.mc tr.lk td:first-child{box-shadow:none!important}
+table.mc td:first-child{font-size:15px!important}
+#v-stock .overflow-x-auto{overflow:visible!important}
+.overflow-x-auto{-webkit-overflow-scrolling:touch}
+
+/* ตารางอื่น ๆ (สรุป, ลำดับ) ยังเลื่อนข้างได้ แต่อ่านง่ายขึ้น */
+.overflow-x-auto table:not(.mc) td,.overflow-x-auto table:not(.mc) th{padding:9px 10px}
+
+/* ---------- เรียงลำดับ (แทนหัวตาราง) ---------- */
+#mSort{display:flex;gap:8px;padding:0 12px 10px;align-items:center}
+#mSort select{flex:1;min-width:0;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);padding:0 10px}
+#mSort button{flex:0 0 auto;min-width:46px}
+
+/* ---------- แถบล่างตารางสต็อก ---------- */
+.sbar{padding:8px 10px;gap:6px;justify-content:center;text-align:center;font-size:13px}
+.sbar #sbInfo{flex:1 1 auto;text-align:left}
+.sb-c{margin:0;flex:1 1 100%;justify-content:center;flex-wrap:wrap}
+.sb-c:empty{display:none}
+.hpg .btn,.hpg button{min-width:44px;min-height:40px}
+#sbChips{flex:0 0 auto;flex-wrap:wrap}
+
+/* ---------- ปุ่มลอย ---------- */
+#jump{right:10px;gap:6px}
+#jctx{display:none!important}
+body.on-stock #jump{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.jb{width:44px;height:44px;opacity:.92}
+.jb.jh{display:none}
+#toast{max-width:calc(100vw - 32px);text-align:center;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#updBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- หน้าต่างยืนยัน / มีอะไรใหม่ / ปรับแต่ง เป็น bottom sheet ---------- */
+dialog{width:100vw!important;max-width:100vw!important;max-height:92dvh!important;margin:auto 0 0 0!important;border-radius:18px 18px 0 0!important;padding-bottom:env(safe-area-inset-bottom,0px);overflow:auto}
+dialog .p-4{padding:16px}
+dialog .flex.justify-end{justify-content:stretch}
+dialog .flex.justify-end .btn{flex:1 1 40%;min-height:46px}
+dialog table{font-size:13px}
+#nw{padding:0;align-items:flex-end}
+#nw .b{width:100%;max-height:88dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+#nw .h{padding:12px 16px}#nw .l{padding:4px 16px 12px}#nw .r.n{margin:0 -16px;padding:14px 16px}
+#nw .f{padding:10px 16px}
+#pn{left:10px!important;right:10px;width:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#cp{padding-top:6vh}
+#cp .b{width:94vw}
+}
+
+/* มือถือจอแคบมาก */
+@media(max-width:420px){
+table.mc tbody tr{padding:11px 10px;gap:7px 10px}
+.hd #brandTx .sub{max-width:52vw}
+}
+/* โหมดแนวนอนบนมือถือ: การ์ดสามคอลัมน์ ใช้พื้นที่คุ้มขึ้น */
+@media(max-width:959px) and (min-width:560px){
+table.mc tbody{grid-template-columns:repeat(2,minmax(0,1fr))}
+table.mc tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:960px){#mMenu,#mSort{display:none!important}}
+</style>
+<script id="mobileJS">
+(function(){
+var mq=matchMedia('(max-width:959px)'),B=document.body;
+var SEL='#v-stock table,#v-fix table,#v-log table,#v-cap table,#v-mrg .card.overflow-hidden table';
+/* ปุ่มเมนู ☰ */
+var hd=document.querySelector('.hd'),m=document.createElement('button');
+m.id='mMenu';m.className='btn';m.type='button';m.setAttribute('aria-label','เมนูคำสั่ง');m.setAttribute('aria-expanded','false');
+m.innerHTML='<i>☰</i><span>เมนู</span>';
+var brand=hd&&hd.querySelector('div>div');if(brand&&brand.parentNode)brand.parentNode.appendChild(m);
+function setM(o){B.classList.toggle('hdOpen',o);m.setAttribute('aria-expanded',o);m.querySelector('i').textContent=o?'✕':'☰';
+ var v=document.documentElement;v.style.setProperty('--hh',(mq.matches?hd.offsetHeight:0)+'px')}
+m.onclick=function(e){e.stopPropagation();setM(!B.classList.contains('hdOpen'))};
+/* ปิดเมนูเมื่อกดคำสั่ง (ยกเว้นปุ่มปรับแต่งที่เปิดแผงต่อ) */
+hd.addEventListener('click',function(e){var b=e.target.closest('.btn,a.btn');if(!b||b===m||!B.classList.contains('hdOpen'))return;setTimeout(function(){setM(false)},60)});
+document.addEventListener('click',function(e){if(B.classList.contains('hdOpen')&&!hd.contains(e.target))setM(false)});
+/* แท็บ: เลื่อนให้แท็บที่เลือกอยู่กลางจอ + กลับขึ้นบนสุด */
+document.getElementById('tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t||!mq.matches)return;
+ setTimeout(function(){t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});window.scrollTo({top:0})},30)});
+/* ใส่ป้ายชื่อคอลัมน์ให้ทุกเซลล์ เพื่อแสดงเป็นการ์ด */
+function label(t){
+ var ths=[].slice.call(t.querySelectorAll('thead tr:last-child th'));if(!ths.length)return;
+ var names=ths.map(function(h){return (h.textContent||'').replace(/[▲▼]/g,'').trim()});
+ t.classList.add('mc');
+ [].forEach.call(t.tBodies[0]?t.tBodies[0].rows:[],function(r){
+  if(r.cells.length===1&&r.cells[0].colSpan>1)return;
+  [].forEach.call(r.cells,function(c,i){if(c.dataset.label!==names[i])c.dataset.label=names[i]||''})})
+}
+var busy=false;
+function run(){if(busy)return;busy=true;try{[].forEach.call(document.querySelectorAll(SEL),label)}finally{busy=false}}
+var obs=new MutationObserver(function(){if(mq.matches)run()});
+obs.observe(document.querySelector('main'),{childList:true,subtree:true});
+mq.addEventListener&&mq.addEventListener('change',function(){if(mq.matches)run();else setM(false)});
+run();
+/* ตัวเลือกเรียงลำดับ (หัวตารางซ่อนบนมือถือ) */
+var sec=document.getElementById('v-stock'),qf=document.getElementById('qf');
+if(sec){var s=document.createElement('div');s.id='mSort';
+ s.innerHTML='<select class="inp" aria-label="เรียงตาม"><option value="item">เรียงตาม: ITEM</option><option value="lot">LOT</option><option value="loc">LOCATION</option><option value="lpn">LPN</option><option value="qty">CASE ON HAND</option><option value="alloc">ALLOCATED</option><option value="st">สถานะ</option></select><button type="button" class="btn" aria-label="สลับ น้อย-มาก">⇅</button>';
+ var anchor=sec.querySelector('.ruleBar')||sec.querySelector('.p-3');anchor.parentNode.insertBefore(s,anchor.nextSibling);
+ var sel=s.querySelector('select');
+ function th(k){return document.querySelector('#hSort th[data-s="'+k+'"]')}
+ function cur(){var x=document.querySelector('#hSort th.so');var a=[].slice.call(document.querySelectorAll('#hSort th')).filter(function(h){return /[▲▼]/.test(h.textContent)})[0];return a&&a.dataset.s}
+ sel.onchange=function(){if(cur()!==sel.value){var h=th(sel.value);h&&h.click()}};
+ s.querySelector('button').onclick=function(){var h=th(cur()||sel.value);h&&h.click()};
+ new MutationObserver(function(){var c=cur();if(c&&sel.value!==c)sel.value=c}).observe(document.getElementById('hSort'),{childList:true});
+ var c0=cur();if(c0)sel.value=c0;
+}
+})();
+</script>
 </body>
 </html>
