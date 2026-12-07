@@ -33,8 +33,4 @@
 ![คู่มือ หน้า 7](7.png)
 
 ---
-
-![คู่มือ หน้า 8](8.png)
-
----
 💡 **ลิงก์เข้าใช้งานระบบ:** [https://achita-yuki.github.io/wms-app-beta-test/](https://achita-yuki.github.io/wms-app-beta-test/)
