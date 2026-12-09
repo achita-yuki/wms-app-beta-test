@@ -1,4 +1,4 @@
-/* ---------- ส่วนที่ 1 ---------- */
+/* ===== ส่วนที่ 1/10 ===== */
 (() => {
 'use strict';
 /* ===================== ตัวช่วย ===================== */
@@ -848,11 +848,8 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-hidmode]'
 /* ===== คู่มือการใช้งาน (PDF ฝังในไฟล์ · เปิดได้แบบ Offline) ===== */
 function openManual() {
   try {
-    const b64 = (window.MANUAL_PDF_B64||''), bin = atob(b64), u8 = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    const url = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' })), w = window.open(url, '_blank');
-    if (!w) { const a = document.createElement('a'); a.href = url; a.download = 'คู่มือการใช้งาน PMS.pdf'; document.body.appendChild(a); a.click(); a.remove(); toast('เปิดแท็บใหม่ไม่ได้ — ดาวน์โหลดคู่มือแทน'); }
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const w = window.open('manual.pdf?v=' + (APP_VER || ''), '_blank');
+    if (!w) { const a = document.createElement('a'); a.href = 'manual.pdf'; a.download = 'คู่มือการใช้งาน PMS.pdf'; document.body.appendChild(a); a.click(); a.remove(); toast('เปิดแท็บใหม่ไม่ได้ — ดาวน์โหลดคู่มือแทน'); }
   } catch (err) { toast('เปิดคู่มือไม่ได้'); }
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-manual]')) openManual(); });
@@ -1319,7 +1316,7 @@ function findLogo(i) {                                 // ลองหาไฟ�
 load().then(refresh);
 })();
 
-/* ---------- ส่วนที่ 2 ---------- */
+/* ===== ส่วนที่ 2/10 ===== */
 (function(){var F=[["IBM Plex Sans Thai","'IBM Plex Sans Thai'",15],["Sarabun","'Sarabun'",16],["Anuphan","'Anuphan'",15],["Niramit","'Niramit'",16],["Kanit","'Kanit'",14.5],["Noto Sans Thai","'Noto Sans Thai'",14.5]];
 var r=document.documentElement,k="pmsFont",cur=0;try{cur=+localStorage.getItem(k)||0}catch(e){}
 function ap(i){var f=F[i]||F[0];r.style.setProperty("--ff",f[1]+",'Prompt',system-ui,sans-serif");r.style.setProperty("--fs",f[2]+"px");try{localStorage.setItem(k,i)}catch(e){}}
@@ -1328,7 +1325,7 @@ F.forEach(function(f,i){var o=document.createElement("option");o.value=i;o.textC
 s.value=cur;s.onchange=function(){ap(+s.value)};
 var h=document.querySelector(".hd>div:nth-of-type(1)");if(h)h.appendChild(s);})();
 
-/* ---------- ส่วนที่ 3 ---------- */
+/* ===== ส่วนที่ 3/10 ===== */
 (function(){var dz=document.getElementById("dz"),n=0;
 function hasF(e){var t=e.dataTransfer&&e.dataTransfer.types;return t&&Array.prototype.indexOf.call(t,"Files")>=0}
 function say(m){try{toast(m)}catch(x){alert(m)}}
@@ -1348,7 +1345,7 @@ window.addEventListener("dragend",hide);document.addEventListener("keydown",func
 var a=document.getElementById("bImp"),b=document.getElementById("bCapIn");
 if(a)a.title="คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่หน้านี้ได้เลย";if(b)b.title="คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่หน้านี้ได้เลย"})();
 
-/* ---------- ส่วนที่ 4 ---------- */
+/* ===== ส่วนที่ 4/10 ===== */
 (function(){var $=function(q){return document.querySelector(q)},B=document.body,L=function(k){try{return localStorage.getItem(k)}catch(e){return null}},S=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
 var tabs=[].slice.call(document.querySelectorAll(".tab")),IC=["📦","🧩","🔗","🛠","🧮","🕘","📊"];tabs.forEach(function(t,i){t.dataset.ic=IC[i]||"•"});
 /* สีหลัก */
@@ -1378,7 +1375,7 @@ ci.oninput=function(){sel=0;draw()};cp.onmousedown=function(e){if(e.target===cp)
 ci.onkeydown=function(e){var v=cp._v||[];if(e.key==="ArrowDown"){e.preventDefault();sel=(sel+1)%Math.max(1,v.length);draw()}else if(e.key==="ArrowUp"){e.preventDefault();sel=(sel-1+v.length)%Math.max(1,v.length);draw()}else if(e.key==="Enter"&&v[sel]){e.preventDefault();run(v[sel])}else if(e.key==="Escape"){close()}};
 document.addEventListener("keydown",function(e){if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==="KeyK"){e.preventDefault();e.stopPropagation();cp.classList.contains("on")?close():open()}else if(e.key==="Escape")pn.classList.remove("on")},true)})();
 
-/* ---------- ส่วนที่ 5 ---------- */
+/* ===== ส่วนที่ 5/10 ===== */
 (function(){
 var $=function(q){return document.querySelector(q)},sec=$('#v-stock'),W=function(){return window.__WMS};
 /* ---------- 3) ปุ่มกรองด่วน ---------- */
@@ -1407,7 +1404,7 @@ function sch(){if(!q)q=requestAnimationFrame(upd)}
 document.addEventListener('input',function(e){if(e.target.matches&&e.target.matches('[data-f]'))sch()});
 upd()})();
 
-/* ---------- ส่วนที่ 6 ---------- */
+/* ===== ส่วนที่ 6/10 ===== */
 (function(){
 /* ============================================================
    ประกาศอัปเดต — เพิ่มรายการใหม่ไว้บนสุดของ CHANGELOG (ใหม่สุดอยู่บน)
@@ -1478,10 +1475,10 @@ bt.onclick=open;$('#nwx').onclick=close;$('#nwok').onclick=close;$('#nw').addEve
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#nw').classList.contains('on')&&!$('#cp').classList.contains('on'))close()});
 window.__news=open;badge();if(unseen())setTimeout(open,700)})();
 
-/* ---------- ส่วนที่ 7 ---------- */
+/* ===== ส่วนที่ 7/10 ===== */
 (function(){var m=document.querySelector('meta[name="app-version"]'),v=document.getElementById('verTx');if(m&&v)v.textContent=m.content})();
 
-/* ---------- ส่วนที่ 8 ---------- */
+/* ===== ส่วนที่ 8/10 ===== */
 (function(){
 var T={stock:['สต็อก','พาเลททั้งหมดในคลัง · ค้นหา กรอง และตรวจสถานะ Cap'],opt:['จัดชุด Cap','จัด LPN ของแต่ละ Item เป็นชุด ไม่เกิน Master Cap'],mrg:['รวมเลท','เลือก LPN รวมเป็นพาเลทเดียว หรือตัดยอดออกจากสต็อก'],fix:['แก้เกิน Cap','พาเลทที่ยอดเกิน Cap · ย้ายส่วนเกินไปเติมพาเลทอื่น'],cap:['Master Cap','ตั้งค่า Cap ต่อ Item และลำดับที่ควรทำก่อน'],log:['ประวัติ','บันทึกทุกการเปลี่ยนแปลงของสต็อก'],sum:['สรุปประจำวัน','ผลงานรวมเลท ตัดยอด แก้เกิน Cap รายวัน']};
 var tabs=document.getElementById('tabs'),h=document.getElementById('pgT'),s=document.getElementById('pgS');
@@ -1489,7 +1486,7 @@ function upd(){var on=tabs.querySelector('.tab.on');if(!on)return;var t=T[on.dat
 new MutationObserver(upd).observe(tabs,{attributes:true,subtree:true,attributeFilter:['class']});upd();
 })();
 
-/* ---------- ส่วนที่ 9 ---------- */
+/* ===== ส่วนที่ 9/10 ===== */
 (function(){
 var $=function(i){return document.getElementById(i)},sec=$('v-stock');
 /* 1) Export / ล้างข้อมูล: กดไม่ได้จนกว่าจะมีข้อมูลสต็อก */
@@ -1519,7 +1516,7 @@ inp.addEventListener('change',async function(){
 });
 })();
 
-/* ---------- ส่วนที่ 10 ---------- */
+/* ===== ส่วนที่ 10/10 ===== */
 (function(){
 var mq=matchMedia('(max-width:959px)'),hd=document.querySelector('.hd'),pgA=document.getElementById('pgA');
 /* มือถือ: ย้าย "มีอะไรใหม่" / "ปรับแต่ง" ไปอยู่แถวปุ่มคำสั่ง · จอใหญ่: กลับไปท้ายเมนูข้าง */
