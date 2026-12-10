@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="app-version" content="5.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PMS · Pallet Management System</title>
+<link rel="icon" id="fav" href="Logo%20sungroup.jpg">
+<link rel="apple-touch-icon" href="Logo%20sungroup.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=Anuphan:wght@400;500;600;700&family=Niramit:wght@400;500;600;700&family=Kanit:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== เมนูข้าง ===== -->
+<header class="hd">
+  <div class="brand">
+    <div id="logoBox" title="โลโก้บริษัท · คลิกเพื่ออัปโหลดรูปใหม่ · Shift+คลิกเพื่อกลับไปใช้ไฟล์เดิม"><img id="logoImg" class="hide" alt="โลโก้บริษัท"><span id="logoMk">LOGO</span></div><input type="file" id="logoFile" accept="image/*" class="hide">
+    <div id="brandTx"><div class="font-semibold">PMS</div><div class="sub"><span>Pallet Management System</span><span>ระบบจัดรวมเลทและตัดยอด</span><span>เวอร์ชัน <span id="verTx"></span></span></div></div>
+  </div>
+  <div id="tabs">
+    <button class="tab on" data-t="stock">สต็อก</button><button class="tab" data-t="opt">จัดชุด Cap</button><button class="tab" data-t="mrg">รวมเลท</button><button class="tab" data-t="fix">แก้เกิน Cap</button><button class="tab" data-t="cap">Master Cap</button><button class="tab" data-t="log">ประวัติ</button><button class="tab" data-t="sum">สรุปประจำวัน</button>
+  </div>
+</header>
+
+<main>
+  <div class="pg">
+    <div class="pg-t"><h1 id="pgT">สต็อก</h1><p id="pgS"></p></div>
+    <div class="pg-a" id="pgA">
+      <button class="btn p" id="bImp">นำเข้า Excel / CSV</button>
+      <button class="btn" id="bExp">Export ที่กรองแล้ว</button>
+      <span class="sep"></span>
+      <button class="btn" id="bManual" data-manual="1" title="เปิดคู่มือการใช้งานระบบรวมเลท-ตัดเลท (PDF)">📖 คู่มือ</button>
+      <a href="https://forms.gle/7TehEGxbBTK1XoYa8" target="_blank" rel="noopener noreferrer" class="btn" id="bReport" title="แจ้งหรือรายงานข้อผิดพลาด">⚠️ แจ้งปัญหา</a>
+      <button class="btn" id="bTheme">ธีม</button>
+      <button class="btn d" id="bClr">ล้างข้อมูล</button>
+      <input type="file" id="fIn" accept=".xlsx,.xls,.csv" class="hide">
+    </div>
+  </div>
+  <div id="kpi"></div>
+
+  <!-- ===== แท็บสต็อก ===== -->
+  <section id="v-stock" class="card overflow-hidden">
+    <div class="p-3 flex flex-wrap gap-2 items-center">
+      <input class="inp" style="max-width:340px" id="q" placeholder="ค้นหารวม Item / LPN / Lot / Location (กด / )">
+      <select class="inp" style="max-width:150px" id="fWh"></select>
+      <button class="btn" id="bReset">ล้างตัวกรอง</button>
+      <span class="sub" id="cnt"></span>
+    </div>
+    <div class="ruleBar"></div>
+    <details class="fp" id="fp"><summary><span>⚙ ตัวกรองคอลัมน์</span><span class="chip wn" id="fpCnt" style="display:none"></span><span class="sub">สินค้า · Location · LPN · สถานะ</span></summary><div class="fg">
+<div class="fgrp"><div class="fgt">สินค้า</div><label class="ff"><span>Item</span><input class="inp" data-f="item" placeholder="เช่น 1234"></label><label class="ff"><span>ชื่อสินค้า</span><input class="inp" data-f="desc" placeholder="กรองชื่อ"></label><label class="ff"><span>Lot</span><input class="inp" data-f="lot" placeholder="กรอง Lot"></label></div>
+<div class="fgrp"><div class="fgt">Location</div><label class="ff"><span>ประเภท</span><select class="inp" data-f="locz"><option value="">ทุก Location</option><option value="nopk">ไม่เอา PICKTO</option><option value="nosg">ไม่เอา STAGE</option><option value="nopksg">ไม่เอา PICKTO + STAGE</option><option value="rack">เฉพาะ Rack ปกติ</option><option value="pk">เฉพาะ PICKTO</option><option value="sg">เฉพาะ STAGE</option></select></label><label class="ff"><span>มีคำว่า</span><input class="inp" data-f="loc" placeholder="กรอง Location"></label><label class="ff"><span>ไม่เอา</span><input class="inp" data-f="locx" placeholder="เช่น 02A, CS3"></label></div>
+<div class="fgrp"><div class="fgt">LPN</div><label class="ff"><span>LOT หลาย Location</span><select class="inp" data-f="spl"><option value="">ทั้งหมด</option><option value="split">มี LOT ค้างหลาย Location (เช่น STAGE)</option><option value="single">Location เดียว</option></select></label><label class="ff"><span>ประเภท</span><select class="inp" data-f="lpnt"><option value="">ทุกประเภท LPN</option><option value="nonum">ไม่เอา LPN ตัวเลขล้วน</option><option value="num">เฉพาะ LPN ตัวเลขล้วน</option></select></label><label class="ff"><span>มีคำว่า</span><input class="inp" data-f="lpn" placeholder="กรอง LPN"></label><label class="ff"><span>ไม่เอาขึ้นต้นด้วย</span><input class="inp" data-f="lpnx" placeholder="เช่น 00001784"></label></div>
+<div class="fgrp"><div class="fgt">สถานะ</div><label class="ff"><span>Allocated</span><select class="inp" data-f="alloc"><option value="">ทุก Allocated</option><option value="free">Allocated = 0 (พร้อมรวม/ตัด)</option><option value="held">มี Allocated &gt; 0</option></select></label><label class="ff"><span>สถานะ Cap</span><select class="inp" data-f="st"><option value="">ทุกสถานะ</option><option value="ok">OK</option><option value="merge">รอรวม</option><option value="over">เกิน Cap</option><option value="alloc">ติด Allocated (ทั้งหมด)</option><option value="partial">จองบางล็อต (ต้องเคลียร์ทั้งพาเลท)</option></select></label><label class="ff"><span>Status / เงื่อนไขรวมเลท</span><select class="inp" data-f="fs"><option value="">ทุก Status</option><option value="ok">ผ่านเงื่อนไข</option><option value="not">ไม่ผ่าน (ไม่นำไปรวม)</option></select></label><label class="ff"><span>Lot Status</span><input class="inp" data-f="ls" placeholder="เช่น HOLD"></label><label class="ff"><span>คลัง (WH)</span><select class="inp" data-f="wh" id="cWh"></select></label></div>
+</div></details>
+    <div class="overflow-x-auto"><table style="min-width:1500px"><thead>
+      <tr id="hSort"></tr>
+    </thead><tbody id="tb"></tbody></table></div>
+    <div class="sbar"><div id="sbInfo"></div><div class="sb-c hpg" id="sbPg" data-qs="#q"></div><div id="sbChips" class="flex gap-2 items-center"></div></div>
+  </section>
+
+  <!-- ===== แท็บจัดชุด ===== -->
+  <section id="v-opt" class="card p-3 hide">
+    <div class="flex flex-wrap gap-2 items-center mb-3">
+      <input class="inp" style="max-width:320px" id="oq" placeholder="ค้นหา Item / ชื่อ / LPN">
+      <select class="inp" style="max-width:260px" id="om"><option value="bal">กระจายสมดุล (พาเลทน้อยสุด)</option><option value="fill">เติมเต็ม Cap ก่อน</option></select>
+      <span class="sub">ชุดละไม่เกิน Master Cap · ไม่แยก LPN ข้ามชุด · ไม่รวมข้ามคลัง (CS ต่างกัน)</span>
+    </div>
+    <div id="oBar" class="flex flex-wrap gap-2 items-end mb-3"></div><div id="oList" class="grid gap-2"></div>
+  </section>
+
+  <!-- ===== แท็บรวมเลท (เลือกเอง / ให้โปรแกรมหาชุดที่ตรง Cap) ===== -->
+  <section id="v-mrg" class="grid gap-3 hide">
+    <details class="card p-3" id="mPrioBox" open>
+      <summary class="cursor-pointer font-semibold">ลำดับ Item ที่ควรทำก่อน <span class="sub" id="mPrioSub"></span></summary>
+      <div class="flex flex-wrap gap-2 items-center mt-2 mb-2"><button class="btn p" id="bNext">ทำ Item ถัดไป ▶</button><input class="inp" style="max-width:260px" id="mpq" type="search" placeholder="ค้นหา Item / ชื่อ / WH ในลำดับ" autocomplete="off">
+        <span class="sub">เรียงตามลำดับที่ตั้งเอง (ถ้ามี) แล้วตามจำนวนพาเลทที่รวมแล้วจะว่างได้มากสุด · Item ที่ OK แล้วจะอยู่ท้ายสุด · ตั้งลำดับเองได้ที่แท็บ Master Cap</span></div>
+      <div id="mPrio" class="overflow-x-auto"></div>
+    </details>
+    <details class="card p-3" id="mTopBox" open>
+      <summary class="cursor-pointer font-semibold">Item ที่มีพาเลทเยอะสุด แยกตาม CS <span class="sub" id="mTopSub"></span></summary>
+      <div class="flex flex-wrap gap-2 items-center mt-2 mb-2"><div class="flex flex-wrap gap-1" id="mTopTabs"></div><span class="sub">นับเฉพาะพาเลทที่ Allocated = 0 และ Status ผ่านเงื่อนไข (รวม/ตัดได้จริง)</span></div>
+      <div id="mTop" class="overflow-x-auto"></div>
+    </details>
+    <div class="card p-3 grid gap-2" id="mWork">
+      <ol class="stp" id="mStp"><li><b>1</b>เลือก Item</li><li><b>2</b>ติ๊ก LPN ที่จะรวม (≥ 2)</li><li><b>3</b>เลือก LPN ที่เก็บ</li><li><b>4</b>กดรวมเลท · ยอดออกจากสต็อกทันที</li></ol>
+      <div class="flex flex-wrap gap-2 items-center">
+        <input class="inp" style="max-width:240px" id="mq" placeholder="ค้นหา Item / ชื่อ">
+        <select class="inp" style="max-width:440px" id="mi"></select>
+        <label class="flex items-center gap-1 sub" style="cursor:pointer" title="รวมเลท/ตัดยอดจน Item นี้ OK แล้ว ให้ไป Item ถัดไปเอง"><input type="checkbox" id="mAN"> ถัดไปอัตโนมัติ</label>
+        
+      </div>
+      <div class="ruleBar"></div>
+      <div id="mBar" class="flex flex-wrap gap-2 items-end"></div>
+      <div class="flex flex-wrap gap-2 items-center"><span id="mSum"></span><div class="flex-1"></div>
+        <button class="btn" id="bMClr">ล้างที่เลือก</button><button class="btn" id="bMAuto" title="ให้โปรแกรมหาชุดที่ตรง Cap โดยดึงเศษ (พาเลทยอดน้อยหลายใบ) มารวมก่อน">หาชุดที่ตรง Cap · เศษก่อน</button><button class="btn" id="bMAutoB" title="ให้โปรแกรมหาชุดที่ตรง Cap โดยใช้พาเลทยอดใหญ่ก่อน (วิธีเดิม)">หาชุดที่ตรง Cap · พาเลทใหญ่ก่อน</button><button class="btn p" id="bMrg" disabled>รวมเลท…</button><button class="btn p" id="bMCut" disabled title="ใช้ได้เมื่อยอดที่เลือกเท่ากับหรือน้อยกว่า Master Cap">ตัดยอด…</button></div>
+      <div class="sub">ติ๊กเลือก LPN เอง แล้วกด “รวมเลท” หรือกด “ให้โปรแกรมหาชุดที่ตรง Cap” เพื่อให้แบ่งชุดให้ แล้วเลือกรวมเลท/ตัดยอดอัตโนมัติทั้งหมดหรือทีละชุด (ถ้าติ๊กไว้บางส่วน โปรแกรมจะหา LPN มาเติมให้ครบ Cap เป็นชุดแรก) · รวมได้เฉพาะ LPN ในคลัง (CS) เดียวกันเท่านั้น · ระบบยังไม่รวมจนกว่าคุณจะกดยืนยัน · <b>รวมเลท/ตัดยอดได้เฉพาะ LPN ที่ Allocated = 0 , Status = OK และ Lot Status อยู่ในรายการที่อนุญาต</b> (LPN ที่มี Allocated จะถูกล็อกและไม่ถูกนำไปจัดชุดให้) · เมื่อยอดรวมที่เลือก<b>เท่ากับหรือน้อยกว่า Cap</b> (ไม่เกิน) กด “ตัดยอด” เพื่อตัดชุดนี้ออกจากสต็อกได้ ไม่จำเป็นต้องเต็ม Cap (ยกเลิกได้จากประวัติการตัดยอด)</div>
+    </div>
+    <div id="mPrev"></div>
+    <div class="card overflow-hidden"><div class="overflow-x-auto"><table><thead><tr><th></th><th>LPN</th><th>Location</th><th>Lot</th><th class="r">Case On Hand</th><th class="r">Allocated</th><th>Status (ไฟล์)</th><th>LPN ปลายทาง</th></tr></thead><tbody id="mTb"></tbody></table></div></div>
+    <div id="mRes"></div>
+    <div class="flex flex-wrap gap-2 items-center" id="mHistHd"><div class="font-semibold">ประวัติการรวมเลท</div><input class="inp" style="max-width:300px" id="mhq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="mhInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="mhDelF"></button><button class="btn s hide" id="mhExpF"></button><button class="btn s d hide" id="mhUndF"></button><button class="btn s" id="bMHAll">Export ประวัติรวมเลททั้งหมด (Excel)</button><button class="btn s d" id="bMHClr">ล้างประวัติรวมเลท</button></div><div id="mHist" class="grid gap-2"></div>
+    <div class="flex flex-wrap gap-2 items-center" id="cHistHd"><div class="font-semibold">ประวัติการตัดยอด</div><input class="inp" style="max-width:300px" id="chq" placeholder="ค้นหา Item / ชื่อ / LPN"><span class="sub" id="chInfo"></span><div class="flex-1"></div><button class="btn s d hide" id="chDelF"></button><button class="btn s hide" id="chExpF"></button><button class="btn s d hide" id="chUndF"></button><button class="btn s" id="bCHAll">Export ประวัติตัดยอดทั้งหมด (Excel)</button><button class="btn s d" id="bCHClr">ล้างประวัติตัดยอด</button></div><div id="cHist" class="grid gap-2"></div>
+  </section>
+
+  <!-- ===== แท็บแก้เกิน Cap ===== -->
+  <section id="v-fix" class="grid gap-3 hide">
+    <div class="card p-3 grid gap-2">
+      <div class="flex flex-wrap gap-2 items-center">
+        <input class="inp" style="max-width:280px" id="fq" placeholder="ค้นหา Item / ชื่อ / LPN">
+        <label class="flex items-center gap-1"><input type="checkbox" id="fFill" checked> ยุบส่วนเกินไปเติมพาเลทอื่นก่อน</label>
+        <div class="flex-1"></div><button class="btn p" id="bFixAll">แก้ทั้งหมด…</button>
+      </div>
+      <div class="sub">วิธีแก้: เก็บยอดไว้ที่ LPN เดิมเท่ากับ Cap · ส่วนเกินย้ายไปเติมพาเลทอื่นของ Item เดียวกันที่ยังมีที่ว่าง (เติมพาเลทที่เกือบเต็มก่อน) · ที่เหลือเปิด LPN ใหม่ (ชื่อ “LPNเดิม-N1” ไม่เกิน Cap ต่อ LPN) · ดึงจากล็อตใหม่สุดก่อน · พาเลทที่ติด Allocated แก้ไม่ได้ (ต้องเคลียร์ทั้งพาเลทก่อน) · ยกเลิกได้จากประวัติ</div>
+    </div>
+    <div class="card overflow-hidden"><div class="overflow-x-auto" id="fTbWrap"><table><thead><tr><th>Item</th><th>ชื่อสินค้า</th><th>LPN</th><th>Location</th><th class="r">Case On Hand</th><th class="r">Cap</th><th class="r">ส่วนเกิน</th><th>แผนแก้ไข</th><th></th></tr></thead><tbody id="fTb"></tbody></table></div></div>
+    <div class="flex flex-wrap gap-2 items-center"><div class="font-semibold">ประวัติการแก้เกิน Cap</div><input class="inp" style="max-width:300px" id="fhq" placeholder="ค้นหา Item / ชื่อ / LPN / ล็อต"><span class="sub" id="fhInfo"></span><div class="flex-1"></div><button class="btn s d" id="bFHClr">ล้างประวัติแก้เกิน Cap</button></div><div id="fHist" class="grid gap-2"></div>
+  </section>
+
+  <!-- ===== แท็บ Master Cap ===== -->
+  <section id="v-cap" class="card overflow-hidden hide">
+    <div class="p-3 flex flex-wrap gap-2 items-center">
+      <input class="inp" style="max-width:320px" id="cq" placeholder="ค้นหา Item / ชื่อ">
+      <button class="btn p" id="bCapIn">นำเข้า Master Cap / Master Cap update (เพิ่ม/อัปเดต ต่อเนื่องได้)</button>
+      <button class="btn" id="bCapOut">Export Master Cap</button>
+      <input type="file" id="fCap" accept=".xlsx,.xls,.csv" class="hide">
+      <span class="sub">ลำดับ: Cap ที่แก้เองรายคลัง (เลือก CS ในช่องกำหนด) &gt; Master Cap (ฐานที่นำเข้า / แก้เอง) &gt; Pack &gt; ค่าเริ่มต้นคลัง (CS1 72 · CS2 64 · CS3 72) · ไฟล์นำเข้า: Item, Master Cap (+ ชื่อ, Priority ถ้ามี) หรือไฟล์ Master Cap update (Item + CAP CS1/CS2/CS3 · ใช้ Cap ตามคลังของพาเลท) · นำเข้าไฟล์ใหม่ได้เรื่อย ๆ — Item ใหม่จะเพิ่ม Item เดิมจะอัปเดต ส่วนที่ไม่อยู่ในไฟล์คงเดิม · <b id="capInfo"></b></span>
+    </div>
+    <div class="overflow-x-auto"><table><thead><tr><th>Item</th><th>ชื่อสินค้า</th><th>WH</th><th class="r">Cap ที่ใช้</th><th>ที่มา</th><th>ลำดับทำก่อน</th><th>กำหนด Master Cap</th></tr></thead><tbody id="cb"></tbody></table></div>
+  </section>
+
+  <!-- ===== แท็บประวัติ ===== -->
+  <section id="v-log" class="card overflow-hidden hide">
+    <div class="p-3 flex flex-wrap gap-2 items-center"><input class="inp" style="max-width:340px" id="lq" placeholder="ค้นหา Item / LPN / Lot / ประเภท / หมายเหตุ"><span class="sub" id="lInfo"></span><div class="flex-1"></div><button class="btn d hide" id="bLogDelF"></button><button class="btn d" id="bLogClr">ล้างประวัติทั้งหมด</button></div>
+    <div class="overflow-x-auto" id="lbWrap"><table><thead><tr><th>เวลา</th><th>ประเภท</th><th>Item</th><th>LPN</th><th>Lot</th><th class="r">จำนวน</th><th>WH</th><th>หมายเหตุ</th><th></th></tr></thead><tbody id="lb"></tbody></table></div>
+  </section>
+  <!-- ===== แท็บสรุปประจำวัน ===== -->
+  <section id="v-sum" class="grid gap-3 hide">
+    <div class="card p-3 flex flex-wrap items-center gap-2 no-print">
+      <button class="btn" id="sPrev" title="วันก่อนหน้า">◀</button><input type="date" class="inp" style="max-width:170px" id="sDate"><button class="btn" id="sNext" title="วันถัดไป">▶</button><button class="btn" id="sToday">วันนี้</button>
+      <select class="inp" id="sWh" style="max-width:130px" title="กรองตามคลัง"></select>
+      <div class="flex-1"></div><button class="btn" id="sXls">Export Excel</button><button class="btn" id="sPrint">พิมพ์</button>
+    </div>
+    <div id="sTit"></div>
+    <div id="sKpi" class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div>
+    <div class="card p-3"><div class="font-semibold mb-2">แยกตาม CS</div><div id="sCs" class="overflow-x-auto"></div></div>
+    <div class="card p-3"><div class="font-semibold mb-2">แยกตาม Item</div><div id="sItem" class="overflow-x-auto"></div></div>
+    <div class="card p-3"><div class="font-semibold mb-1">ยังต้องทำต่อ (สถานะสต็อกตอนนี้)</div><div class="sub mb-2">ไม่ขึ้นกับวันที่เลือก · นับเฉพาะพาเลทที่ Allocated = 0</div><div id="sTodo" class="overflow-x-auto"></div></div>
+  </section>
+</main>
+<div id="toast"></div>
+<div id="dz" aria-hidden="true">
+<div class="z" data-in="fIn"><i>📦</i><b>นำเข้าสต็อก</b><span>ปล่อยไฟล์ Excel / CSV ที่นี่</span></div>
+<div class="z" data-in="fCap"><i>🧮</i><b>นำเข้า Master Cap</b><span>ปล่อยไฟล์ Master Cap / Master Cap update ที่นี่</span></div>
+</div>
+<div id="pn"><h4>🎨 ปรับแต่งหน้าตา</h4>
+<div class="r"><span>สีหลัก</span><div class="sw" id="pnSw"></div></div>
+<div class="r"><label><input type="checkbox" id="pnD"> ตารางแบบกะทัดรัด (เห็นแถวได้มากขึ้น)</label></div>
+<div class="r"><span>ฟอนต์</span><div id="pnF"></div></div></div>
+<div id="cp"><div class="b"><input id="cpI" placeholder="พิมพ์คำสั่ง… เช่น master, นำเข้า, ธีม" autocomplete="off"><ul id="cpL"></ul><div class="f">↑↓ เลือก · Enter ตกลง · Esc ปิด · เปิดด้วย Alt + K</div></div></div>
+<div id="nw"><div class="b"><div class="h"><b>📢 มีอะไรใหม่</b><button class="btn" id="nwx">✕</button></div><div class="l" id="nwl"></div>
+<div class="f"><span class="sub">ดูย้อนหลังได้ทุกเมื่อที่ปุ่ม “มีอะไรใหม่” หรือ Alt + K</span><button class="btn p" id="nwok">รับทราบ</button></div></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
