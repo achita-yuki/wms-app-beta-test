@@ -1,3 +1,4 @@
+/* ================= 02-app.js ================= */
 (() => {
 'use strict';
 /* ===================== ตัวช่วย ===================== */
@@ -605,7 +606,7 @@ const XL = (() => {
     return { name, cells, rowH, breaks, cols: [12, 12.1, 13.2, 9, 7.2, 6.7], last: r - 1 };
   }
   /* ใบงานรวมเลท (รูปแบบใหม่): หัวเรื่อง + ใบงานที่ · ต่อกลุ่ม: Location/Lot DLD/Lot Number/Status/CTN + รวม + จัดเก็บ (ช่องเขียนพาเลทใหม่) · ท้ายใบ: ปล่อย/เก็บ/ได้คืน */
-  function work(name, title, no, itemLine, groups, sum) {
+  function work(name, title, no, itemLine, groups, sum, opt) {
     const cells = [], rowH = {}, breaks = [], merges = [], put = (r, c, v, s) => cells.push({ r, c, v, s });
     const PER = 40, FIRST = 36;                                                    // แถวต่อหน้า (ฟอนต์ใหญ่ขึ้น) · ไม่ตัดกลุ่มข้ามหน้า
     put(1, 1, title, { f: 3, fill: 2, h: 'center', v: 'center' }); put(1, 2, '', { f: 3, fill: 2 }); put(1, 3, '', { f: 3, fill: 2 }); merges.push('A1:C1');
@@ -626,7 +627,7 @@ const XL = (() => {
       ['Location', 'Lot DLD', 'Lot Number', 'Status', 'CTN'].forEach((t, i) => put(h0, i + 1, t, { f: 2, h: 'center', v: 'center', b: bd(i + 1, h0) }));
       put(h0, 6, 'รวม', { f: 3, fill: 2, h: 'center', v: 'center', b: bd(6, h0) });                 // รวมต่อพาเลท (เฉพาะพาเลทที่มีหลาย Lot)
       put(h0, 7, 'รวม', { f: 3, fill: 2, h: 'center', v: 'center', b: bd(7, h0) });                 // รวมทั้งชุด
-      put(h0, 8, 'จัดเก็บ', { f: 3, fill: 2, h: 'center', v: 'center', b: bd(8, h0) }); put(h0, 9, '', { f: 3, fill: 2, b: bd(9, h0) }); merges.push('H' + h0 + ':I' + h0);
+      put(h0, 8, (opt && opt.box) || 'จัดเก็บ', { f: 3, fill: 2, h: 'center', v: 'center', b: bd(8, h0) }); put(h0, 9, '', { f: 3, fill: 2, b: bd(9, h0) }); merges.push('H' + h0 + ':I' + h0);
       r = g0;
       g.pals.forEach((p, pi) => {
         const lots = p.lots.length ? p.lots : [{ lot: '', lot2: '', qty: 0, ls: '' }], multi = lots.length > 1, p0 = r, p1 = r + lots.length - 1;
@@ -646,7 +647,7 @@ const XL = (() => {
       merges.push('H' + g0 + ':I' + g1);                           // ช่องจัดเก็บ = ช่องเดียวต่อกลุ่ม (เขียนพาเลทใหม่ใบเดียว)
     });
     r += 1;                                                            // เว้น 1 แถว แล้วสรุปท้ายใบ
-    [['ปล่อย ' + sum.rel], ['เก็บ ' + sum.keep], ['ได้คืน ' + sum.back]].forEach((t, i) => put(r, i + 1, t[0], { f: 3, fill: 2, h: 'center', v: 'center' }));
+    ((opt && opt.foot) || [['ปล่อย ' + sum.rel], ['เก็บ ' + sum.keep], ['ได้คืน ' + sum.back]]).forEach((t, i) => put(r, i + 1, t[0], { f: 3, fill: 2, h: 'center', v: 'center' }));
     return { name, cells, rowH, breaks, merges, cols: [13, 14, 14, 10, 7, 9, 9, 11, 11], last: r, lastCol: 'I', defH: 21, fit: true };
   }
   return { build, sheet, work };
@@ -672,6 +673,11 @@ function exportSheets(kind, recs, fname) {                          // kind: 'me
       const gs = rs.map(rec => { rec0 = rec; return { total: rec.total, pals: rec.src.map(s => ({ lpn: s.lpn, total: s.qty, lots: s.lots.map(l => ({ lot: l.lot, lot2: l.lot2, qty: l.qty, ls: lsOf(s, l) })) })) }; });
       const rel = rs.reduce((a, rec) => a + rec.src.length, 0), keep = rs.length;       // ปล่อย = พาเลทต้นทางที่ปล่อย · เก็บ = พาเลทใหม่ที่เก็บ (1 ชุด = 1 พาเลท) · ได้คืน = ปล่อย − เก็บ
       return XL.work(q, lab + ' ' + dtB + ' ' + wh, ki + 1, it + '    ' + (rs[0].name || ''), gs, { rel, keep, back: rel - keep });
+    }
+    if (kind === 'cut') {                                              // ใบงานตัดยอด: ใช้รูปแบบ/ฟอนต์/สีเดียวกับใบงานรวมเลท (ช่องท้ายตารางเป็น "ตัดยอด" ไว้ติ๊ก/เซ็นเมื่อทำเสร็จ)
+      const gs = rs.map(rec => ({ total: rec.total, pals: byOrig(rec.removed).map(o => ({ lpn: o.lpn, total: o.qty, lots: o.rows.map(r => ({ lot: r.lot, lot2: r.lot2, qty: r.qty, ls: lsNice(r.ls) })) })) }));
+      const np = gs.reduce((a, g) => a + g.pals.length, 0), tot = r2(gs.reduce((a, g) => a + g.total, 0));
+      return XL.work(q, lab + ' ' + dtB + ' ' + wh, ki + 1, it + '    ' + (rs[0].name || ''), gs, null, { box: 'ตัดยอด', foot: [['ตัดยอด ' + np + ' พาเลท'], ['รวม ' + fmt(tot) + ' CTN']] });
     }
     const groups = rs.map(rec => kind === 'merge'
       ? { total: rec.total, pals: rec.src.map(s => ({ lpn: s.lpn, total: s.qty, lots: s.lots.map(l => ({ lot: l.lot, lot2: l.lot2, qty: l.qty })) })) }
@@ -844,22 +850,10 @@ function lsDlg() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-lsdlg]')) lsDlg(); });
 document.addEventListener('click', e => { if (!e.target.closest('[data-hidmode]')) return; hidMode = hidMode === 'block' ? 'warn' : 'block'; try { localStorage.setItem('wms_hid_mode', hidMode); } catch (er) {} refresh(); toast(hidMode === 'block' ? 'โหมดบล็อก: พาเลทที่มี LOT ค้างตำแหน่งอื่นจะรวมเลท / ตัดยอดไม่ได้' : 'โหมดเตือน: พาเลทที่มี LOT ค้างตำแหน่งอื่นจะแสดงหน้าต่างเตือนก่อนรวม / ตัด'); });
-/* ===== คู่มือการใช้งาน (PDF ฝังในไฟล์ · เปิดได้แบบ Offline) ===== */
+/* ===== คู่มือการใช้งาน (เปิดไฟล์ manual.pdf ที่อยู่โฟลเดอร์เดียวกัน) ===== */
 function openManual() {
-  try {
-    const w = window.open('manual.pdf', '_blank');
-    if (!w) {
-      const a = document.createElement('a');
-      a.href = 'manual.pdf';
-      a.download = 'คู่มือการใช้งาน PMS.pdf';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      toast('เปิดแท็บใหม่ไม่ได้ — ดาวน์โหลดคู่มือแทน');
-    }
-  } catch (err) {
-    toast('เปิดคู่มือไม่ได้');
-  }
+  const w = window.open('manual.pdf', '_blank');
+  if (!w) { const a = document.createElement('a'); a.href = 'manual.pdf'; a.download = 'คู่มือการใช้งาน PMS.pdf'; document.body.appendChild(a); a.click(); a.remove(); toast('เปิดแท็บใหม่ไม่ได้ — ดาวน์โหลดคู่มือแทน'); }
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-manual]')) openManual(); });
 
@@ -1325,8 +1319,7 @@ function findLogo(i) {                                 // ลองหาไฟ�
 load().then(refresh);
 })();
 
-// ==========================================
-
+/* ================= 03-font-picker.js ================= */
 (function(){var F=[["IBM Plex Sans Thai","'IBM Plex Sans Thai'",15],["Sarabun","'Sarabun'",16],["Anuphan","'Anuphan'",15],["Niramit","'Niramit'",16],["Kanit","'Kanit'",14.5],["Noto Sans Thai","'Noto Sans Thai'",14.5]];
 var r=document.documentElement,k="pmsFont",cur=0;try{cur=+localStorage.getItem(k)||0}catch(e){}
 function ap(i){var f=F[i]||F[0];r.style.setProperty("--ff",f[1]+",'Prompt',system-ui,sans-serif");r.style.setProperty("--fs",f[2]+"px");try{localStorage.setItem(k,i)}catch(e){}}
@@ -1335,8 +1328,7 @@ F.forEach(function(f,i){var o=document.createElement("option");o.value=i;o.textC
 s.value=cur;s.onchange=function(){ap(+s.value)};
 var h=document.querySelector(".hd>div:nth-of-type(1)");if(h)h.appendChild(s);})();
 
-// ==========================================
-
+/* ================= 04-dropzone.js ================= */
 (function(){var dz=document.getElementById("dz"),n=0;
 function hasF(e){var t=e.dataTransfer&&e.dataTransfer.types;return t&&Array.prototype.indexOf.call(t,"Files")>=0}
 function say(m){try{toast(m)}catch(x){alert(m)}}
@@ -1356,8 +1348,7 @@ window.addEventListener("dragend",hide);document.addEventListener("keydown",func
 var a=document.getElementById("bImp"),b=document.getElementById("bCapIn");
 if(a)a.title="คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่หน้านี้ได้เลย";if(b)b.title="คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่หน้านี้ได้เลย"})();
 
-// ==========================================
-
+/* ================= 05-theme-accent.js ================= */
 (function(){var $=function(q){return document.querySelector(q)},B=document.body,L=function(k){try{return localStorage.getItem(k)}catch(e){return null}},S=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
 var tabs=[].slice.call(document.querySelectorAll(".tab")),IC=["📦","🧩","🔗","🛠","🧮","🕘","📊"];tabs.forEach(function(t,i){t.dataset.ic=IC[i]||"•"});
 /* สีหลัก */
@@ -1387,8 +1378,7 @@ ci.oninput=function(){sel=0;draw()};cp.onmousedown=function(e){if(e.target===cp)
 ci.onkeydown=function(e){var v=cp._v||[];if(e.key==="ArrowDown"){e.preventDefault();sel=(sel+1)%Math.max(1,v.length);draw()}else if(e.key==="ArrowUp"){e.preventDefault();sel=(sel-1+v.length)%Math.max(1,v.length);draw()}else if(e.key==="Enter"&&v[sel]){e.preventDefault();run(v[sel])}else if(e.key==="Escape"){close()}};
 document.addEventListener("keydown",function(e){if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==="KeyK"){e.preventDefault();e.stopPropagation();cp.classList.contains("on")?close():open()}else if(e.key==="Escape")pn.classList.remove("on")},true)})();
 
-// ==========================================
-
+/* ================= 06-stock-filters.js ================= */
 (function(){
 var $=function(q){return document.querySelector(q)},sec=$('#v-stock'),W=function(){return window.__WMS};
 /* ---------- 3) ปุ่มกรองด่วน ---------- */
@@ -1417,8 +1407,7 @@ function sch(){if(!q)q=requestAnimationFrame(upd)}
 document.addEventListener('input',function(e){if(e.target.matches&&e.target.matches('[data-f]'))sch()});
 upd()})();
 
-// ==========================================
-
+/* ================= 07-whats-new.js ================= */
 (function(){
 /* ============================================================
    ประกาศอัปเดต — เพิ่มรายการใหม่ไว้บนสุดของ CHANGELOG (ใหม่สุดอยู่บน)
@@ -1489,12 +1478,10 @@ bt.onclick=open;$('#nwx').onclick=close;$('#nwok').onclick=close;$('#nw').addEve
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#nw').classList.contains('on')&&!$('#cp').classList.contains('on'))close()});
 window.__news=open;badge();if(unseen())setTimeout(open,700)})();
 
-// ==========================================
-
+/* ================= 08-version-label.js ================= */
 (function(){var m=document.querySelector('meta[name="app-version"]'),v=document.getElementById('verTx');if(m&&v)v.textContent=m.content})();
 
-// ==========================================
-
+/* ================= 09-page-titles.js ================= */
 (function(){
 var T={stock:['สต็อก','พาเลททั้งหมดในคลัง · ค้นหา กรอง และตรวจสถานะ Cap'],opt:['จัดชุด Cap','จัด LPN ของแต่ละ Item เป็นชุด ไม่เกิน Master Cap'],mrg:['รวมเลท','เลือก LPN รวมเป็นพาเลทเดียว หรือตัดยอดออกจากสต็อก'],fix:['แก้เกิน Cap','พาเลทที่ยอดเกิน Cap · ย้ายส่วนเกินไปเติมพาเลทอื่น'],cap:['Master Cap','ตั้งค่า Cap ต่อ Item และลำดับที่ควรทำก่อน'],log:['ประวัติ','บันทึกทุกการเปลี่ยนแปลงของสต็อก'],sum:['สรุปประจำวัน','ผลงานรวมเลท ตัดยอด แก้เกิน Cap รายวัน']};
 var tabs=document.getElementById('tabs'),h=document.getElementById('pgT'),s=document.getElementById('pgS');
@@ -1502,8 +1489,7 @@ function upd(){var on=tabs.querySelector('.tab.on');if(!on)return;var t=T[on.dat
 new MutationObserver(upd).observe(tabs,{attributes:true,subtree:true,attributeFilter:['class']});upd();
 })();
 
-// ==========================================
-
+/* ================= 10-import-export-gate.js ================= */
 (function(){
 var $=function(i){return document.getElementById(i)},sec=$('v-stock');
 /* 1) Export / ล้างข้อมูล: กดไม่ได้จนกว่าจะมีข้อมูลสต็อก */
@@ -1533,8 +1519,7 @@ inp.addEventListener('change',async function(){
 });
 })();
 
-// ==========================================
-
+/* ================= 11-mobile.js ================= */
 (function(){
 var mq=matchMedia('(max-width:959px)'),hd=document.querySelector('.hd'),pgA=document.getElementById('pgA');
 /* มือถือ: ย้าย "มีอะไรใหม่" / "ปรับแต่ง" ไปอยู่แถวปุ่มคำสั่ง · จอใหญ่: กลับไปท้ายเมนูข้าง */
