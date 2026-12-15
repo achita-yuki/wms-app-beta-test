@@ -1,4 +1,3 @@
-/* ================= 02-app.js ================= */
 (() => {
 'use strict';
 /* ===================== ตัวช่วย ===================== */
@@ -850,10 +849,9 @@ function lsDlg() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-lsdlg]')) lsDlg(); });
 document.addEventListener('click', e => { if (!e.target.closest('[data-hidmode]')) return; hidMode = hidMode === 'block' ? 'warn' : 'block'; try { localStorage.setItem('wms_hid_mode', hidMode); } catch (er) {} refresh(); toast(hidMode === 'block' ? 'โหมดบล็อก: พาเลทที่มี LOT ค้างตำแหน่งอื่นจะรวมเลท / ตัดยอดไม่ได้' : 'โหมดเตือน: พาเลทที่มี LOT ค้างตำแหน่งอื่นจะแสดงหน้าต่างเตือนก่อนรวม / ตัด'); });
-/* ===== คู่มือการใช้งาน (เปิดไฟล์ manual.pdf ที่อยู่โฟลเดอร์เดียวกัน) ===== */
+/* ===== คู่มือการใช้งาน (ไฟล์ manual.pdf ข้าง index.html) ===== */
 function openManual() {
-  const w = window.open('manual.pdf', '_blank');
-  if (!w) { const a = document.createElement('a'); a.href = 'manual.pdf'; a.download = 'คู่มือการใช้งาน PMS.pdf'; document.body.appendChild(a); a.click(); a.remove(); toast('เปิดแท็บใหม่ไม่ได้ — ดาวน์โหลดคู่มือแทน'); }
+  if (!window.open('manual.pdf', '_blank')) location.href = 'manual.pdf';
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-manual]')) openManual(); });
 
@@ -1268,9 +1266,11 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|SELECT|
 
 /* ธีม: ตามระบบ → สว่าง → มืด */
 const TH = ['', 'light', 'dark'];
-function setTheme(i) { const t = TH[i]; t ? document.documentElement.dataset.theme = t : delete document.documentElement.dataset.theme; $('#bTheme').textContent = ['ธีม: ตามระบบ', 'ธีม: สว่าง', 'ธีม: มืด'][i]; try { localStorage.setItem('wms_th', i); } catch (e) {} }
+function noAnim() { const d = document.documentElement; d.classList.add('no-tr'); void d.offsetWidth; clearTimeout(noAnim.t); noAnim.t = setTimeout(() => d.classList.remove('no-tr'), 80); }
+function setTheme(i) { noAnim(); const t = TH[i]; t ? document.documentElement.dataset.theme = t : delete document.documentElement.dataset.theme; $('#bTheme').textContent = ['ธีม: ตามระบบ', 'ธีม: สว่าง', 'ธีม: มืด'][i]; try { localStorage.setItem('wms_th', i); } catch (e) {} }
 let ti = 0; try { ti = +localStorage.getItem('wms_th') || 0; } catch (e) {}
 setTheme(ti); $('#bTheme').onclick = () => setTheme(ti = (ti + 1) % 3);
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', noAnim); } catch (e) {}
 
 /* แถบตัวกรองของแท็บจัดชุด / รวมเลท */
 $('#oBar').innerHTML = barHtml('o'); $('#mBar').innerHTML = barHtml('m');
@@ -1318,8 +1318,7 @@ function findLogo(i) {                                 // ลองหาไฟ�
 
 load().then(refresh);
 })();
-
-/* ================= 03-font-picker.js ================= */
+;
 (function(){var F=[["IBM Plex Sans Thai","'IBM Plex Sans Thai'",15],["Sarabun","'Sarabun'",16],["Anuphan","'Anuphan'",15],["Niramit","'Niramit'",16],["Kanit","'Kanit'",14.5],["Noto Sans Thai","'Noto Sans Thai'",14.5]];
 var r=document.documentElement,k="pmsFont",cur=0;try{cur=+localStorage.getItem(k)||0}catch(e){}
 function ap(i){var f=F[i]||F[0];r.style.setProperty("--ff",f[1]+",'Prompt',system-ui,sans-serif");r.style.setProperty("--fs",f[2]+"px");try{localStorage.setItem(k,i)}catch(e){}}
@@ -1327,8 +1326,7 @@ ap(cur);var s=document.createElement("select");s.id="fontSel";s.title="เลื
 F.forEach(function(f,i){var o=document.createElement("option");o.value=i;o.textContent="ฟอนต์: "+f[0];s.appendChild(o)});
 s.value=cur;s.onchange=function(){ap(+s.value)};
 var h=document.querySelector(".hd>div:nth-of-type(1)");if(h)h.appendChild(s);})();
-
-/* ================= 04-dropzone.js ================= */
+;
 (function(){var dz=document.getElementById("dz"),n=0;
 function hasF(e){var t=e.dataTransfer&&e.dataTransfer.types;return t&&Array.prototype.indexOf.call(t,"Files")>=0}
 function say(m){try{toast(m)}catch(x){alert(m)}}
@@ -1347,8 +1345,7 @@ if(fs.length>1)say("นำเข้าไฟล์แรกเท่านั้
 window.addEventListener("dragend",hide);document.addEventListener("keydown",function(e){if(e.key==="Escape")hide()});
 var a=document.getElementById("bImp"),b=document.getElementById("bCapIn");
 if(a)a.title="คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่หน้านี้ได้เลย";if(b)b.title="คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่หน้านี้ได้เลย"})();
-
-/* ================= 05-theme-accent.js ================= */
+;
 (function(){var $=function(q){return document.querySelector(q)},B=document.body,L=function(k){try{return localStorage.getItem(k)}catch(e){return null}},S=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
 var tabs=[].slice.call(document.querySelectorAll(".tab")),IC=["📦","🧩","🔗","🛠","🧮","🕘","📊"];tabs.forEach(function(t,i){t.dataset.ic=IC[i]||"•"});
 /* สีหลัก */
@@ -1377,8 +1374,7 @@ function run(x){close();x.f()}function open(){build();sel=0;ci.value="";cp.class
 ci.oninput=function(){sel=0;draw()};cp.onmousedown=function(e){if(e.target===cp)close()};
 ci.onkeydown=function(e){var v=cp._v||[];if(e.key==="ArrowDown"){e.preventDefault();sel=(sel+1)%Math.max(1,v.length);draw()}else if(e.key==="ArrowUp"){e.preventDefault();sel=(sel-1+v.length)%Math.max(1,v.length);draw()}else if(e.key==="Enter"&&v[sel]){e.preventDefault();run(v[sel])}else if(e.key==="Escape"){close()}};
 document.addEventListener("keydown",function(e){if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==="KeyK"){e.preventDefault();e.stopPropagation();cp.classList.contains("on")?close():open()}else if(e.key==="Escape")pn.classList.remove("on")},true)})();
-
-/* ================= 06-stock-filters.js ================= */
+;
 (function(){
 var $=function(q){return document.querySelector(q)},sec=$('#v-stock'),W=function(){return window.__WMS};
 /* ---------- 3) ปุ่มกรองด่วน ---------- */
@@ -1406,8 +1402,7 @@ function sch(){if(!q)q=requestAnimationFrame(upd)}
 ['#tb','#cnt'].forEach(function(id){var n=$(id);if(n)new MutationObserver(sch).observe(n,{childList:true,characterData:true,subtree:true})});
 document.addEventListener('input',function(e){if(e.target.matches&&e.target.matches('[data-f]'))sch()});
 upd()})();
-
-/* ================= 07-whats-new.js ================= */
+;
 (function(){
 /* ============================================================
    ประกาศอัปเดต — เพิ่มรายการใหม่ไว้บนสุดของ CHANGELOG (ใหม่สุดอยู่บน)
@@ -1477,19 +1472,16 @@ function close(){$('#nw').classList.remove('on');if(CHANGELOG[0]){try{localStora
 bt.onclick=open;$('#nwx').onclick=close;$('#nwok').onclick=close;$('#nw').addEventListener('mousedown',function(e){if(e.target.id==='nw')close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#nw').classList.contains('on')&&!$('#cp').classList.contains('on'))close()});
 window.__news=open;badge();if(unseen())setTimeout(open,700)})();
-
-/* ================= 08-version-label.js ================= */
+;
 (function(){var m=document.querySelector('meta[name="app-version"]'),v=document.getElementById('verTx');if(m&&v)v.textContent=m.content})();
-
-/* ================= 09-page-titles.js ================= */
+;
 (function(){
 var T={stock:['สต็อก','พาเลททั้งหมดในคลัง · ค้นหา กรอง และตรวจสถานะ Cap'],opt:['จัดชุด Cap','จัด LPN ของแต่ละ Item เป็นชุด ไม่เกิน Master Cap'],mrg:['รวมเลท','เลือก LPN รวมเป็นพาเลทเดียว หรือตัดยอดออกจากสต็อก'],fix:['แก้เกิน Cap','พาเลทที่ยอดเกิน Cap · ย้ายส่วนเกินไปเติมพาเลทอื่น'],cap:['Master Cap','ตั้งค่า Cap ต่อ Item และลำดับที่ควรทำก่อน'],log:['ประวัติ','บันทึกทุกการเปลี่ยนแปลงของสต็อก'],sum:['สรุปประจำวัน','ผลงานรวมเลท ตัดยอด แก้เกิน Cap รายวัน']};
 var tabs=document.getElementById('tabs'),h=document.getElementById('pgT'),s=document.getElementById('pgS');
 function upd(){var on=tabs.querySelector('.tab.on');if(!on)return;var t=T[on.dataset.t]||[on.textContent,''];h.textContent=t[0];s.textContent=t[1];document.title=t[0]+' · PMS'}
 new MutationObserver(upd).observe(tabs,{attributes:true,subtree:true,attributeFilter:['class']});upd();
 })();
-
-/* ================= 10-import-export-gate.js ================= */
+;
 (function(){
 var $=function(i){return document.getElementById(i)},sec=$('v-stock');
 /* 1) Export / ล้างข้อมูล: กดไม่ได้จนกว่าจะมีข้อมูลสต็อก */
@@ -1518,8 +1510,7 @@ inp.addEventListener('change',async function(){
  for(var j=0;j<sts.length;j++){feed('fIn',sts[j]);await idle()}
 });
 })();
-
-/* ================= 11-mobile.js ================= */
+;
 (function(){
 var mq=matchMedia('(max-width:959px)'),hd=document.querySelector('.hd'),pgA=document.getElementById('pgA');
 /* มือถือ: ย้าย "มีอะไรใหม่" / "ปรับแต่ง" ไปอยู่แถวปุ่มคำสั่ง · จอใหญ่: กลับไปท้ายเมนูข้าง */
