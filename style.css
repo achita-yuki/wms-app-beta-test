@@ -35,6 +35,7 @@ body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:400 var(
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 ::selection{background:color-mix(in srgb,var(--ac) 28%,transparent)}
 .hide{display:none!important}
+.no-tr,.no-tr *,.no-tr *::before,.no-tr *::after{transition:none!important}
 .mono{font-variant-numeric:tabular-nums}
 .sub{font-size:.8em;color:var(--mu);line-height:1.45}
 .r{text-align:right}
