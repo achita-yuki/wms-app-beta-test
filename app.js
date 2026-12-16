@@ -849,7 +849,7 @@ function lsDlg() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-lsdlg]')) lsDlg(); });
 document.addEventListener('click', e => { if (!e.target.closest('[data-hidmode]')) return; hidMode = hidMode === 'block' ? 'warn' : 'block'; try { localStorage.setItem('wms_hid_mode', hidMode); } catch (er) {} refresh(); toast(hidMode === 'block' ? 'โหมดบล็อก: พาเลทที่มี LOT ค้างตำแหน่งอื่นจะรวมเลท / ตัดยอดไม่ได้' : 'โหมดเตือน: พาเลทที่มี LOT ค้างตำแหน่งอื่นจะแสดงหน้าต่างเตือนก่อนรวม / ตัด'); });
-/* ===== คู่มือการใช้งาน (ไฟล์ manual.pdf ข้าง index.html) ===== */
+/* ===== คู่มือการใช้งาน (PDF ฝังในไฟล์ · เปิดได้แบบ Offline) ===== */
 function openManual() {
   if (!window.open('manual.pdf', '_blank')) location.href = 'manual.pdf';
 }
@@ -1547,4 +1547,14 @@ if(sec){var s=document.createElement('div');s.id='mSort';
  new MutationObserver(function(){var c=cur();if(c&&sel.value!==c)sel.value=c}).observe(document.getElementById('hSort'),{childList:true});
  var c0=cur();if(c0)sel.value=c0;
 }
+})();
+;
+(function(){
+  var d=document.getElementById('ghNote'),k='ghNoteHidden_v1';
+  try{if(localStorage.getItem(k))return}catch(e){}
+  document.getElementById('ghNoteOk').onclick=function(){d.close()};
+  d.addEventListener('close',function(){
+    if(document.getElementById('ghNoteHide').checked)try{localStorage.setItem(k,'1')}catch(e){}
+  });
+  d.showModal();
 })();
